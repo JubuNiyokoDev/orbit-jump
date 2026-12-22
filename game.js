@@ -14,23 +14,120 @@
 
   // Zones: the journey. Each one has its own sky and favourite planet.
   const ZONES = [
-    { at: 0, name: 'MILKY WAY', top: '#3a2a78', low: '#1c1340', glow: '#5a3fa8', mix: ['moon', 'moon', 'cookie'] },
-    { at: 10, name: 'COOKIE BELT', top: '#7a3b52', low: '#2b1438', glow: '#a9565a', mix: ['cookie', 'cookie', 'moon'] },
-    { at: 25, name: 'YARN NEBULA', top: '#8a2f74', low: '#2a1048', glow: '#c04a94', mix: ['yarn', 'yarn', 'cookie'] },
-    { at: 45, name: 'CHEESE MOONS', top: '#1f5a86', low: '#101c4a', glow: '#2f82a8', mix: ['cheese', 'cheese', 'moon', 'yarn'] },
-    { at: 70, name: 'FISHBOWL SEA', top: '#0f6f78', low: '#0b1f4a', glow: '#1c9a96', mix: ['bowl', 'bowl', 'cheese', 'yarn'] },
-    { at: 100, name: 'DONUT GALAXY', top: '#5b2bb0', low: '#1a0d47', glow: '#8a4fe0', mix: ['donut', 'donut', 'bowl', 'cheese', 'yarn'] },
+    { at: 0, top: '#3a2a78', low: '#1c1340', glow: '#5a3fa8', mix: ['moon', 'moon', 'cookie'] },
+    { at: 10, top: '#7a3b52', low: '#2b1438', glow: '#a9565a', mix: ['cookie', 'cookie', 'moon'] },
+    { at: 25, top: '#8a2f74', low: '#2a1048', glow: '#c04a94', mix: ['yarn', 'yarn', 'cookie'] },
+    { at: 45, top: '#1f5a86', low: '#101c4a', glow: '#2f82a8', mix: ['cheese', 'cheese', 'moon', 'yarn'] },
+    { at: 70, top: '#0f6f78', low: '#0b1f4a', glow: '#1c9a96', mix: ['bowl', 'bowl', 'cheese', 'yarn'] },
+    { at: 100, top: '#5b2bb0', low: '#1a0d47', glow: '#8a4fe0', mix: ['donut', 'donut', 'bowl', 'cheese', 'yarn'] },
   ];
   const BURST = { moon: '#cfc6ee', cookie: '#edba72', yarn: '#f0628f', cheese: '#ffd24a', bowl: '#8fe0f7', donut: '#a57bff' };
 
   const LOOKS = [
-    { id: 'rookie', name: 'ROOKIE', cost: 0, fur: '#ffb35c', face: '#fff1dc', suit: '#ffffff', trim: '#4cc9f0' },
-    { id: 'mint', name: 'MINT', cost: 25, fur: '#e9e4f5', face: '#ffffff', suit: '#5fe3c0', trim: '#2a9d8f' },
-    { id: 'night', name: 'NIGHT', cost: 60, fur: '#5a5478', face: '#8d86ad', suit: '#ff5d8f', trim: '#ffd24a' },
-    { id: 'coco', name: 'COCO', cost: 120, fur: '#a9704a', face: '#f3d9bd', suit: '#ffd24a', trim: '#e4572e' },
-    { id: 'royal', name: 'ROYAL', cost: 200, fur: '#d9d2ff', face: '#ffffff', suit: '#7b4dff', trim: '#ffd24a' },
-    { id: 'gold', name: 'GOLD', cost: 400, fur: '#fff3c4', face: '#ffffff', suit: '#ffb800', trim: '#ff5d8f' },
+    { id: 'rookie', cost: 0, fur: '#ffb35c', face: '#fff1dc', suit: '#ffffff', trim: '#4cc9f0' },
+    { id: 'mint', cost: 25, fur: '#e9e4f5', face: '#ffffff', suit: '#5fe3c0', trim: '#2a9d8f' },
+    { id: 'night', cost: 60, fur: '#5a5478', face: '#8d86ad', suit: '#ff5d8f', trim: '#ffd24a' },
+    { id: 'coco', cost: 120, fur: '#a9704a', face: '#f3d9bd', suit: '#ffd24a', trim: '#e4572e' },
+    { id: 'royal', cost: 200, fur: '#d9d2ff', face: '#ffffff', suit: '#7b4dff', trim: '#ffd24a' },
+    { id: 'gold', cost: 400, fur: '#fff3c4', face: '#ffffff', suit: '#ffb800', trim: '#ff5d8f' },
   ];
+
+  // ---------- languages: every text of the game (English when a language is missing) ----------
+  // Goals and gifts are always above 1, so most languages need only the plural. Russian has three forms.
+  const ru = (n, one, few, many) => n + ' ' + (n % 100 > 10 && n % 100 < 15 ? many : n % 10 === 1 ? one : n % 10 > 1 && n % 10 < 5 ? few : many);
+  const ruFish = (n) => ru(n, 'РЫБКА', 'РЫБКИ', 'РЫБОК');
+  const TEXT = {
+    en: {
+      zones: ['MILKY WAY', 'COOKIE BELT', 'YARN NEBULA', 'CHEESE MOONS', 'FISHBOWL SEA', 'DONUT GALAXY'],
+      looks: { rookie: 'ROOKIE', mint: 'MINT', night: 'NIGHT', coco: 'COCO', royal: 'ROYAL', gold: 'GOLD' },
+      kinds: { cookie: 'COOKIES', yarn: 'YARN BALLS', cheese: 'CHEESE MOONS', bowl: 'FISHBOWLS', donut: 'DONUTS' },
+      runs: (n) => 'PLAY ' + n + ' RUNS', fish: (n) => 'CATCH ' + n + ' FISH IN ONE RUN', score: (n) => 'SCORE ' + n + ' IN ONE RUN',
+      land: (n, k) => 'LAND ON ' + n + ' ' + T.kinds[k], leap: (n) => 'DO ' + n + ' SUPER LEAPS', row: (n) => n + ' SUPER LEAPS IN A ROW',
+      missionDone: 'MISSION DONE', allDone: 'ALL 3 DONE', done: 'DONE', superLeap: 'SUPER LEAP', tap: 'TAP',
+      gift: 'DAILY GIFT', giftSub: 'COME BACK EVERY DAY FOR MORE FISH', day: (n) => 'DAY ' + n, take: (n) => 'TAKE ' + n + ' FISH',
+      adFish: (n) => 'WATCH AD: ' + n + ' FISH', adBonus: (n) => 'WATCH AD: +' + n + ' FISH', adGo: 'WATCH AD: CONTINUE',
+      play: 'PLAY', suits: 'SUITS', on: 'ON', wear: 'WEAR', best: (n) => 'BEST ' + n, next: (z, n) => 'NEXT: ' + z + ' AT ' + n,
+      newBest: 'NEW BEST!', lost: 'LOST IN SPACE', again: 'PLAY AGAIN', challenge: 'CHALLENGE',
+      dare: (n) => 'A FRIEND SCORED ' + n + '. BEAT IT!', dareWon: (n) => 'YOU BEAT ' + n + '!', dareDone: 'CHALLENGE WON', dareBack: 'CHALLENGE BACK',
+      share: (n) => 'I scored ' + n + ' in Orbit Jump. Can you beat me?',
+    },
+    es: {
+      zones: ['VÍA LÁCTEA', 'CINTURÓN DE GALLETAS', 'NEBULOSA DE LANA', 'LUNAS DE QUESO', 'MAR DE PECERAS', 'GALAXIA DONUT'],
+      looks: { rookie: 'NOVATO', mint: 'MENTA', night: 'NOCHE', coco: 'COCO', royal: 'REAL', gold: 'ORO' },
+      kinds: { cookie: 'GALLETAS', yarn: 'OVILLOS', cheese: 'LUNAS DE QUESO', bowl: 'PECERAS', donut: 'DONUTS' },
+      runs: (n) => 'JUEGA ' + n + ' PARTIDAS', fish: (n) => 'ATRAPA ' + n + ' PECES EN UNA PARTIDA', score: (n) => 'HAZ ' + n + ' PUNTOS EN UNA PARTIDA',
+      land: (n, k) => 'ATERRIZA EN ' + n + ' ' + T.kinds[k], leap: (n) => 'HAZ ' + n + ' SUPERSALTOS', row: (n) => n + ' SUPERSALTOS SEGUIDOS',
+      missionDone: 'MISIÓN CUMPLIDA', allDone: '¡LAS 3 LISTAS!', done: 'HECHO', superLeap: 'SUPERSALTO', tap: '¡TOCA!',
+      gift: 'REGALO DIARIO', giftSub: 'VUELVE CADA DÍA POR MÁS PECES', day: (n) => 'DÍA ' + n, take: (n) => 'RECOGER ' + n + ' PECES',
+      adFish: (n) => 'VER ANUNCIO: ' + n + ' PECES', adBonus: (n) => 'VER ANUNCIO: +' + n + ' PECES', adGo: 'VER ANUNCIO: SEGUIR',
+      play: 'JUGAR', suits: 'TRAJES', on: 'PUESTO', wear: 'USAR', best: (n) => 'RÉCORD ' + n, next: (z, n) => 'SIGUIENTE: ' + z + ' A LOS ' + n,
+      newBest: '¡NUEVO RÉCORD!', lost: 'PERDIDO EN EL ESPACIO', again: 'JUGAR OTRA VEZ', challenge: 'RETAR',
+      dare: (n) => 'UN AMIGO HIZO ' + n + '. ¡SUPÉRALO!', dareWon: (n) => '¡SUPERASTE LOS ' + n + '!', dareDone: '¡RETO SUPERADO!', dareBack: 'DEVOLVER EL RETO',
+      share: (n) => 'Mi puntuación en Orbit Jump: ' + n + '. ¿Me superas?',
+    },
+    pt: {
+      zones: ['VIA LÁCTEA', 'CINTURÃO DE COOKIES', 'NEBULOSA DE LÃ', 'LUAS DE QUEIJO', 'MAR DE AQUÁRIOS', 'GALÁXIA DONUT'],
+      looks: { rookie: 'NOVATO', mint: 'MENTA', night: 'NOITE', coco: 'COCO', royal: 'REAL', gold: 'OURO' },
+      kinds: { cookie: 'COOKIES', yarn: 'NOVELOS', cheese: 'LUAS DE QUEIJO', bowl: 'AQUÁRIOS', donut: 'DONUTS' },
+      runs: (n) => 'JOGUE ' + n + ' PARTIDAS', fish: (n) => 'PEGUE ' + n + ' PEIXES NUMA PARTIDA', score: (n) => 'FAÇA ' + n + ' PONTOS NUMA PARTIDA',
+      land: (n, k) => 'POUSE EM ' + n + ' ' + T.kinds[k], leap: (n) => 'FAÇA ' + n + ' SUPERSALTOS', row: (n) => n + ' SUPERSALTOS SEGUIDOS',
+      missionDone: 'MISSÃO CUMPRIDA', allDone: 'AS 3 COMPLETAS', done: 'FEITO', superLeap: 'SUPERSALTO', tap: 'TOQUE!',
+      gift: 'PRESENTE DIÁRIO', giftSub: 'VOLTE TODO DIA PARA GANHAR MAIS PEIXES', day: (n) => 'DIA ' + n, take: (n) => 'PEGAR ' + n + ' PEIXES',
+      adFish: (n) => 'VER ANÚNCIO: ' + n + ' PEIXES', adBonus: (n) => 'VER ANÚNCIO: +' + n + ' PEIXES', adGo: 'VER ANÚNCIO: CONTINUAR',
+      play: 'JOGAR', suits: 'TRAJES', on: 'EM USO', wear: 'USAR', best: (n) => 'RECORDE ' + n, next: (z, n) => 'PRÓXIMA: ' + z + ' COM ' + n,
+      newBest: 'NOVO RECORDE!', lost: 'PERDIDO NO ESPAÇO', again: 'JOGAR DE NOVO', challenge: 'DESAFIAR',
+      dare: (n) => 'UM AMIGO FEZ ' + n + '. SUPERE!', dareWon: (n) => 'VOCÊ PASSOU DE ' + n + '!', dareDone: 'DESAFIO VENCIDO', dareBack: 'DESAFIAR DE VOLTA',
+      share: (n) => 'Fiz ' + n + ' no Orbit Jump. Consegue me vencer?',
+    },
+    ru: {
+      zones: ['МЛЕЧНЫЙ ПУТЬ', 'ПОЯС ПЕЧЕНЕК', 'ТУМАННОСТЬ КЛУБКОВ', 'СЫРНЫЕ ЛУНЫ', 'МОРЕ АКВАРИУМОВ', 'ГАЛАКТИКА ПОНЧИКОВ'],
+      looks: { rookie: 'НОВИЧОК', mint: 'МЯТА', night: 'НОЧЬ', coco: 'КАКАО', royal: 'КОРОЛЬ', gold: 'ЗОЛОТО' },
+      kinds: { cookie: ['ПЕЧЕНЬКУ', 'ПЕЧЕНЬКИ', 'ПЕЧЕНЕК'], yarn: ['КЛУБОК', 'КЛУБКА', 'КЛУБКОВ'], cheese: ['СЫРНУЮ ЛУНУ', 'СЫРНЫЕ ЛУНЫ', 'СЫРНЫХ ЛУН'], bowl: ['АКВАРИУМ', 'АКВАРИУМА', 'АКВАРИУМОВ'], donut: ['ПОНЧИК', 'ПОНЧИКА', 'ПОНЧИКОВ'] },
+      runs: (n) => 'СЫГРАЙ ' + ru(n, 'РАЗ', 'РАЗА', 'РАЗ'), fish: (n) => 'ПОЙМАЙ ' + ru(n, 'РЫБКУ', 'РЫБКИ', 'РЫБОК') + ' ЗА ЗАБЕГ', score: (n) => 'НАБЕРИ ' + ru(n, 'ОЧКО', 'ОЧКА', 'ОЧКОВ') + ' ЗА ЗАБЕГ',
+      land: (n, k) => 'СЯДЬ НА ' + ru(n, ...T.kinds[k]), leap: (n) => 'СДЕЛАЙ ' + ru(n, 'СУПЕРПРЫЖОК', 'СУПЕРПРЫЖКА', 'СУПЕРПРЫЖКОВ'), row: (n) => ru(n, 'СУПЕРПРЫЖОК', 'СУПЕРПРЫЖКА', 'СУПЕРПРЫЖКОВ') + ' ПОДРЯД',
+      missionDone: 'МИССИЯ ВЫПОЛНЕНА', allDone: 'ВСЕ 3 ГОТОВЫ', done: 'ГОТОВО', superLeap: 'СУПЕРПРЫЖОК', tap: 'ЖМИ!',
+      gift: 'ПОДАРОК ДНЯ', giftSub: 'ЗАХОДИ КАЖДЫЙ ДЕНЬ: РЫБОК БУДЕТ БОЛЬШЕ', day: (n) => 'ДЕНЬ ' + n, take: (n) => 'ЗАБРАТЬ ' + ruFish(n),
+      adFish: (n) => 'ЗА РЕКЛАМУ: ' + ruFish(n), adBonus: (n) => 'ЗА РЕКЛАМУ: +' + ruFish(n), adGo: 'РЕКЛАМА: ПРОДОЛЖИТЬ',
+      play: 'ИГРАТЬ', suits: 'КОСТЮМЫ', on: 'ВЫБРАН', wear: 'НАДЕТЬ', best: (n) => 'РЕКОРД ' + n, next: (z, n) => 'ДАЛЬШЕ: ' + z + ' — ' + n,
+      newBest: 'НОВЫЙ РЕКОРД!', lost: 'ПОТЕРЯЛСЯ В КОСМОСЕ', again: 'ЕЩЁ РАЗ', challenge: 'ВЫЗОВ',
+      dare: (n) => 'ДРУГ НАБРАЛ ' + n + '. ПОБЕЙ!', dareWon: (n) => 'СЧЁТ ' + n + ' ПОБИТ!', dareDone: 'ВЫЗОВ ВЫПОЛНЕН', dareBack: 'ВЫЗОВ В ОТВЕТ',
+      share: (n) => 'Мой счёт в Orbit Jump: ' + n + '. Побьёшь?',
+    },
+    fr: {
+      zones: ['VOIE LACTÉE', 'CEINTURE DE COOKIES', 'NÉBULEUSE DE LAINE', 'LUNES DE FROMAGE', 'MER DES BOCAUX', 'GALAXIE DONUT'],
+      looks: { rookie: 'RECRUE', mint: 'MENTHE', night: 'NUIT', coco: 'COCO', royal: 'ROYAL', gold: 'OR' },
+      kinds: { cookie: 'COOKIES', yarn: 'PELOTES', cheese: 'LUNES DE FROMAGE', bowl: 'BOCAUX', donut: 'DONUTS' },
+      runs: (n) => 'JOUE ' + n + ' PARTIES', fish: (n) => 'PÊCHE ' + n + ' POISSONS EN UNE PARTIE', score: (n) => 'FAIS ' + n + ' POINTS EN UNE PARTIE',
+      land: (n, k) => 'ATTERRIS SUR ' + n + ' ' + T.kinds[k], leap: (n) => 'FAIS ' + n + ' SUPER SAUTS', row: (n) => n + ' SUPER SAUTS D’AFFILÉE',
+      missionDone: 'MISSION RÉUSSIE', allDone: 'LES 3 RÉUSSIES', done: 'FAIT', superLeap: 'SUPER SAUT', tap: 'TAPE !',
+      gift: 'CADEAU DU JOUR', giftSub: 'REVIENS CHAQUE JOUR POUR PLUS DE POISSONS', day: (n) => 'JOUR ' + n, take: (n) => 'PRENDRE ' + n + ' POISSONS',
+      adFish: (n) => 'VOIR UNE PUB : ' + n + ' POISSONS', adBonus: (n) => 'VOIR UNE PUB : +' + n + ' POISSONS', adGo: 'VOIR UNE PUB : CONTINUER',
+      play: 'JOUER', suits: 'TENUES', on: 'PORTÉE', wear: 'METTRE', best: (n) => 'RECORD ' + n, next: (z, n) => 'ENSUITE : ' + z + ' À ' + n,
+      newBest: 'NOUVEAU RECORD !', lost: 'PERDU DANS L’ESPACE', again: 'REJOUER', challenge: 'DÉFIER',
+      dare: (n) => 'UN AMI A FAIT ' + n + '. FAIS MIEUX !', dareWon: (n) => 'TU AS BATTU ' + n + ' !', dareDone: 'DÉFI RELEVÉ !', dareBack: 'DÉFIER EN RETOUR',
+      share: (n) => 'J’ai fait ' + n + ' à Orbit Jump. Tu peux me battre ?',
+    },
+    id: {
+      zones: ['BIMA SAKTI', 'SABUK KUKIS', 'NEBULA BENANG', 'BULAN KEJU', 'LAUT AKUARIUM', 'GALAKSI DONAT'],
+      looks: { rookie: 'PEMULA', mint: 'MINT', night: 'MALAM', coco: 'COKELAT', royal: 'RAJA', gold: 'EMAS' },
+      kinds: { cookie: 'KUKIS', yarn: 'BOLA BENANG', cheese: 'BULAN KEJU', bowl: 'AKUARIUM', donut: 'DONAT' },
+      runs: (n) => 'MAIN ' + n + ' KALI', fish: (n) => 'TANGKAP ' + n + ' IKAN SEKALI MAIN', score: (n) => 'RAIH SKOR ' + n + ' SEKALI MAIN',
+      land: (n, k) => 'MENDARAT DI ' + n + ' ' + T.kinds[k], leap: (n) => 'LAKUKAN ' + n + ' LOMPATAN SUPER', row: (n) => n + ' LOMPATAN SUPER BERUNTUN',
+      missionDone: 'MISI SELESAI', allDone: '3 MISI SELESAI', done: 'SELESAI', superLeap: 'LOMPATAN SUPER', tap: 'KETUK!',
+      gift: 'HADIAH HARIAN', giftSub: 'KEMBALI TIAP HARI, IKANNYA MAKIN BANYAK', day: (n) => 'HARI ' + n, take: (n) => 'AMBIL ' + n + ' IKAN',
+      adFish: (n) => 'TONTON IKLAN: ' + n + ' IKAN', adBonus: (n) => 'TONTON IKLAN: +' + n + ' IKAN', adGo: 'TONTON IKLAN: LANJUT',
+      play: 'MAIN', suits: 'KOSTUM', on: 'DIPAKAI', wear: 'PAKAI', best: (n) => 'REKOR ' + n, next: (z, n) => 'BERIKUTNYA: ' + z + ' DI ' + n,
+      newBest: 'REKOR BARU!', lost: 'HILANG DI ANGKASA', again: 'MAIN LAGI', challenge: 'TANTANG',
+      dare: (n) => 'TEMANMU DAPAT ' + n + '. KALAHKAN!', dareWon: (n) => 'SKOR ' + n + ' TERLEWATI!', dareDone: 'TANTANGAN MENANG', dareBack: 'TANTANG BALIK',
+      share: (n) => 'Skorku ' + n + ' di Orbit Jump. Bisa kalahkan aku?',
+    },
+  };
+  let T = TEXT.en;
+  function pickLanguage() {
+    const codes = (Platform.languages ? Platform.languages() : []).map((c) => String(c || '').toLowerCase().split(/[-_]/)[0]);
+    const code = codes.map((c) => (c === 'in' ? 'id' : c)).find((c) => Object.prototype.hasOwnProperty.call(TEXT, c)) || 'en';
+    T = TEXT[code]; document.documentElement.lang = code;
+  }
 
   let dpr = 1, scale = 1, viewW = COL_W, viewH = MIN_H, colX = 0;
   const QS = new URLSearchParams(location.search);
@@ -54,7 +151,7 @@
   }
 
   // ---------- save (through the host adapter only) ----------
-  let save = { best: 0, fish: 0, muted: false, look: 'rookie', owned: ['rookie'], zone: 0, runs: 0, tut: false, day: 0, streak: 0, m: null };
+  let save = { best: 0, fish: 0, muted: false, look: 'rookie', owned: ['rookie'], zone: 0, runs: 0, tut: false, day: 0, streak: 0, m: null, dares: [], dareDay: 0 };
   function persist() { Platform.save(save); }
   function look() { return LOOKS.find((l) => l.id === save.look) || LOOKS[0]; }
 
@@ -62,7 +159,6 @@
   const SETS = [['runs', 'fish', 'score'], ['land', 'leap', 'fish'], ['score', 'row', 'land'], ['runs', 'leap', 'score'], ['fish', 'land', 'row'], ['leap', 'score', 'runs']];
   const GOALS = { runs: [3, 4, 5, 6, 8], fish: [2, 4, 6, 8, 10, 13, 16], score: [8, 15, 25, 35, 50, 65, 80, 100, 120], land: [4, 6, 8, 10, 12, 15], leap: [2, 4, 6, 9, 12, 16], row: [2, 2, 3, 3, 4] };
   const KINDS = ['cookie', 'cookie', 'yarn', 'cheese', 'bowl', 'donut'];
-  const KIND_NAME = { cookie: 'COOKIES', yarn: 'YARN BALLS', cheese: 'CHEESE MOONS', bowl: 'FISHBOWLS', donut: 'DONUTS' };
   function newSet(n) {
     const list = SETS[n % SETS.length].map((type) => {
       let lvl = 0; for (let i = 0; i < n; i++) if (SETS[i % SETS.length].includes(type)) lvl++;
@@ -72,11 +168,7 @@
     });
     save.m = { n, pay: 5 + Math.min(n, 10), list };
   }
-  function missionText(q) {
-    return q.type === 'runs' ? 'PLAY ' + q.goal + ' RUNS' : q.type === 'fish' ? 'CATCH ' + q.goal + ' FISH IN ONE RUN'
-      : q.type === 'score' ? 'SCORE ' + q.goal + ' IN ONE RUN' : q.type === 'land' ? 'LAND ON ' + q.goal + ' ' + KIND_NAME[q.kind]
-        : q.type === 'leap' ? 'DO ' + q.goal + ' SUPER LEAPS' : q.goal + ' SUPER LEAPS IN A ROW';
-  }
+  function missionText(q) { return T[q.type](q.goal, q.kind); }
   const toasts = [];
   // best: the value of this run counts, not the sum over all runs
   function mission(type, value, best, kind) {
@@ -85,8 +177,8 @@
       if (q.done || q.type !== type || (q.kind && q.kind !== kind)) continue;
       q.got = Math.min(q.goal, best ? Math.max(q.got, value) : q.got + value);
       if (q.got < q.goal) continue;
-      q.done = true; save.fish += m.pay; toasts.push({ a: 'MISSION DONE', b: m.pay, t: 0 }); play('buy', 1, 0.6);
-      if (m.list.every((o) => o.done)) { save.fish += m.pay * 2; toasts.push({ a: 'ALL 3 DONE', b: m.pay * 2, t: 0 }); }
+      q.done = true; save.fish += m.pay; toasts.push({ a: T.missionDone, b: m.pay, t: 0 }); play('buy', 1, 0.6);
+      if (m.list.every((o) => o.done)) { save.fish += m.pay * 2; toasts.push({ a: T.allDone, b: m.pay * 2, t: 0 }); }
       persist();
     }
   }
@@ -103,6 +195,23 @@
     if (giftNext === 'run') retry(); else state = 'menu';
   }
   let giftNext = 'menu';
+
+  // ---------- friend challenge: a score to beat, from the link that opened the game ----------
+  const DARE_PAY = 25;
+  let dare = 0, dareWon = false, dareRun = false, cheer = 0;   // dareRun: beaten in this run
+  function utcDay() { return Math.floor(Date.now() / 86400000); }
+  // Each score pays once, and one challenge a day: opening your own links is not worth it.
+  function darePays() { return !save.dares.includes(dare) && utcDay() > save.dareDay; }
+  function winDare() {
+    const pay = darePays() ? DARE_PAY : 0;
+    dareWon = dareRun = true; cheer = 2.4;
+    if (pay) { save.fish += pay; save.dares.push(dare); save.dareDay = utcDay(); persist(); }
+    toasts.push({ a: T.dareDone, b: pay, t: 0 });
+    play('buy'); play('zone', 1.2, 0.5); Platform.haptic('coin'); Platform.happytime();
+    ['#ffd24a', '#ff7fa3', '#8dffb0', '#7fd8ff', '#ffffff'].forEach((c) => burst(player.x, player.y, c, 16, 700));
+  }
+  function shareScore() { return Platform.shareAvailable ? score || save.best : 0; }   // 0: nothing to send
+  function sendDare(n) { Platform.share(T.share(n), n); }
 
   // ---------- sound: real files, played through Web Audio ----------
   let actx = null, master = null, musicGain = null, musicOn = false, hostMuted = false, hidden = false;
@@ -178,7 +287,7 @@
 
   function reset() {
     planets = []; treats = []; particles = []; trail = []; popups = [];
-    score = 0; runFish = 0; flightT = 0; shake = 0; deadT = 0; continued = false; made = 1; combo = 0; caught = 0; bonusUsed = false; brief = 0;
+    score = 0; runFish = 0; flightT = 0; shake = 0; deadT = 0; continued = false; made = 1; combo = 0; caught = 0; bonusUsed = false; brief = 0; dareRun = false; cheer = 0;
     zoneIdx = 0; zoneBlend = 1; banner = 0; newBest = false; newZone = false; squash = 0;
     const first = makePlanet(0, 0);
     first.x = first.baseX = colX + COL_W / 2; first.r = first.r0 = 88; first.moveAmp = 0; first.speed = 1.2;
@@ -256,11 +365,12 @@
       combo = steps > 1 ? combo + 1 : 0;
       const gained = steps > 1 ? steps * 2 : 1;   // skipping a planet pays double
       score += gained;
-      popups.push({ x: player.x, y: player.y - 50, text: steps > 1 ? '+' + gained + ' SUPER LEAP' : '+1', t: 0, gold: steps > 1 });
+      popups.push({ x: player.x, y: player.y - 50, text: steps > 1 ? '+' + gained + ' ' + T.superLeap : '+1', t: 0, gold: steps > 1 });
       mission('score', score, true); mission('land', 1, false, p.kind);
       if (steps > 1) { mission('leap', 1); mission('row', combo, true); }
     }
     burst(player.x, player.y, BURST[p.kind], 14, 320);
+    if (dare && !dareWon && score > dare) winDare();
     play('land', 0.85 + Math.min(score, 60) * 0.008, 0.5); Platform.haptic('land');
     while (planets.length - idx < 6) addPlanetAbove();
     const z = zoneOf(score);
@@ -320,7 +430,7 @@
 
     camY += (current.y - viewH * 0.68 - camY) * Math.min(1, dt * 4);
     shake = Math.max(0, shake - dt * 40); squash = Math.max(0, squash - dt * 5);
-    zoneBlend = Math.min(1, zoneBlend + real * 0.8); banner = Math.max(0, banner - real); brief = Math.max(0, brief - real);
+    zoneBlend = Math.min(1, zoneBlend + real * 0.8); cheer = Math.max(0, cheer - real); if (!cheer) banner = Math.max(0, banner - real); brief = Math.max(0, brief - real);
     if (toasts.length && (toasts[0].t += real) > 1.7) toasts.shift();
     for (const q of particles) { q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 0.96; q.vy *= 0.96; q.life -= dt; }
     particles = particles.filter((q) => q.life > 0);
@@ -330,8 +440,12 @@
 
   // ---------- drawing helpers ----------
   const FONT = '"Arial Rounded MT Bold", "Baloo 2", "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
-  function text(str, x, y, size, color, align, outline) {
-    ctx.font = '900 ' + size + 'px ' + FONT; ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle';
+  function font(size) { ctx.font = '900 ' + size + 'px ' + FONT; }
+  // max: the width the text may take, it gets smaller to fit.
+  function text(str, x, y, size, color, align, outline, max) {
+    font(size);
+    if (max) { const w = ctx.measureText(str).width; if (w > max) font(Math.floor(size * max / w * 10) / 10); }
+    ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle';
     if (outline) { ctx.lineJoin = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = outline; ctx.strokeText(str, x, y); }
     ctx.fillStyle = color; ctx.fillText(str, x, y);
   }
@@ -345,7 +459,7 @@
     roundRect(X, Y, w, h, 30); ctx.stroke(); ctx.fillStyle = low; ctx.fill();
     roundRect(X, Y, w, h - 10, 28); ctx.fillStyle = color; ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,0.35)'; roundRect(X + 22, Y + 9, w - 44, 9, 4.5); ctx.fill();
-    text(label, x + (iconName ? 28 : 0), y - 2, 36, INK);
+    text(label, x + (iconName ? 28 : 0), y - 2, 36, INK, 'center', 0, w - (iconName ? 92 : 28));
     if (iconName) { const m = ctx.measureText(label).width; Art.icon[iconName](ctx, x + 28 - m / 2 - 40, y - 4, 24); }
     return { x: X, y: Y, w, h: h + 8 };
   }
@@ -363,6 +477,7 @@
   }
 
   let ui = {};
+  const WIDE = COL_W - 50;    // room for a line of text, its outline included
   function logo(cx, y, k) {
     // The O of ORBIT is a cat planet.
     const word = (w, yy, color, tilt, skip) => {
@@ -401,28 +516,29 @@
       const w = 600, x = cx - w / 2, yy = y + i * step;
       roundRect(x, yy - 21, w, 42, 21); ctx.fillStyle = 'rgba(28,19,64,0.78)'; ctx.fill();
       const k = q.got / q.goal; if (k > 0) { roundRect(x, yy - 21, Math.max(42, w * k), 42, 21); ctx.fillStyle = q.done ? '#2f9e5f' : '#5a3fa8'; ctx.fill(); }
-      text(missionText(q), x + 24, yy + 1, 26, '#ffffff', 'left');
-      if (q.done) text('DONE', x + w - 22, yy + 1, 26, '#d8ffe4', 'right');
-      else { text(q.got + '/' + q.goal, x + w - 92, yy + 1, 26, '#ffd24a', 'right'); Art.fish(ctx, x + w - 64, yy, 30, '#ff8a3c'); text(String(save.m.pay), x + w - 18, yy + 1, 24, '#ffffff', 'right'); }
+      let room = w - 62;
+      if (q.done) { text(T.done, x + w - 22, yy + 1, 26, '#d8ffe4', 'right'); room -= ctx.measureText(T.done).width; }
+      else { text(q.got + '/' + q.goal, x + w - 92, yy + 1, 26, '#ffd24a', 'right'); room -= 70 + ctx.measureText(q.got + '/' + q.goal).width; Art.fish(ctx, x + w - 64, yy, 30, '#ff8a3c'); text(String(save.m.pay), x + w - 18, yy + 1, 24, '#ffffff', 'right'); }
+      text(missionText(q), x + 24, yy + 1, 26, '#ffffff', 'left', 0, room);
     });
   }
 
   function drawGift(cx, mid) {
     const now = giftStreak() % 7;
-    text('DAILY GIFT', cx, mid - 420, 76, '#ffd24a', 'center', 16);
-    text('COME BACK EVERY DAY FOR MORE FISH', cx, mid - 340, 30, '#ffffff', 'center', 8);
+    text(T.gift, cx, mid - 420, 76, '#ffd24a', 'center', 16, WIDE);
+    text(T.giftSub, cx, mid - 340, 30, '#ffffff', 'center', 8, WIDE);
     GIFTS.forEach((n, i) => {
       const big = i === 6, w = big ? 620 : 192, h = big ? 150 : 170, x = big ? cx : cx + ((i % 3) - 1) * 214, y = big ? mid + 170 : mid - 200 + Math.floor(i / 3) * 194;
       const on = i === now, past = i < now;
       roundRect(x - w / 2, y - h / 2, w, h, 30); ctx.fillStyle = on ? '#8dffb0' : past ? '#8f83bd' : '#efe9ff'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.stroke();
-      text('DAY ' + (i + 1), big ? x - 190 : x, big ? y : y - 50, big ? 40 : 28, INK);
+      text(T.day(i + 1), big ? x - 190 : x, big ? y : y - 50, big ? 40 : 28, INK);
       const s = on ? 1 + Math.sin(clock * 5) * 0.06 : 1;
       Art.fish(ctx, x - (big ? 10 : 34), y + (big ? 0 : 18), (big ? 76 : 56) * s, '#ff8a3c');
       text(past ? 'OK' : '+' + n, x + (big ? 70 : 6), y + (big ? 2 : 20), big ? 60 : 40, INK, 'left');
     });
     let by = mid + 325;
-    if (Platform.rewardedAvailable) { ui.gift2 = button('WATCH AD: ' + GIFTS[now] * 2 + ' FISH', cx, by, 540, 96, '#ffd24a', '#e8a72c', 'ad'); by += 124; }
-    ui.gift = button('TAKE ' + GIFTS[now] + ' FISH', cx, by, 540, 96, '#8dffb0', '#4fd07a');
+    if (Platform.rewardedAvailable) { ui.gift2 = button(T.adFish(GIFTS[now] * 2), cx, by, 540, 96, '#ffd24a', '#e8a72c', 'ad'); by += 124; }
+    ui.gift = button(T.take(GIFTS[now]), cx, by, 540, 96, '#8dffb0', '#4fd07a');
   }
 
   function drawSky() {
@@ -479,9 +595,25 @@
       }
     }
     for (const q of particles) { ctx.globalAlpha = Math.max(0, q.life / q.max); ctx.fillStyle = q.color; ctx.beginPath(); ctx.arc(q.x, q.y, q.r * (0.4 + q.life), 0, TAU); ctx.fill(); }
-    for (const u of popups) { ctx.globalAlpha = Math.min(1, 2 - u.t * 2.2); const px = Math.max(150, Math.min(viewW - 150, u.x)); text(u.text, px, u.y - u.t * 70, u.gold ? 46 : 42, u.gold ? '#ffd24a' : '#ffffff', 'center', 10); }
+    for (const u of popups) { ctx.globalAlpha = Math.min(1, 2 - u.t * 2.2); const sz = u.gold ? 46 : 42; font(sz); const half = Math.max(150, ctx.measureText(u.text).width / 2 + 12), px = Math.max(half, Math.min(viewW - half, u.x)); text(u.text, px, u.y - u.t * 70, sz, u.gold ? '#ffd24a' : '#ffffff', 'center', 10); }
     ctx.globalAlpha = 1;
-    if (teaching && aimed(0.75)) { const s = 1 + Math.sin(clock * 14) * 0.12; Art.icon.hand(ctx, colX + COL_W - 130, camY + viewH * 0.82, 62 * s); text('TAP', colX + COL_W - 130, camY + viewH * 0.82 - 90, 56, '#8dffb0', 'center', 12); }
+    if (teaching && aimed(0.75)) { const s = 1 + Math.sin(clock * 14) * 0.12; Art.icon.hand(ctx, colX + COL_W - 130, camY + viewH * 0.82, 62 * s); text(T.tap, colX + COL_W - 130, camY + viewH * 0.82 - 90, 56, '#8dffb0', 'center', 12, 230); }
+    ctx.restore();
+  }
+
+  // The score to beat, left of the score.
+  function dareTag(right, y) {
+    font(30); const w = ctx.measureText(String(dare)).width + 66, x = Math.max(12, right - w);
+    roundRect(x, y - 23, w, 46, 23); ctx.fillStyle = dareRun ? '#2f9e5f' : 'rgba(28,19,64,0.78)'; ctx.fill();
+    Art.icon.flag(ctx, x + 29, y, 15); text(String(dare), x + 48, y + 1, 30, dareRun ? '#ffffff' : '#ffd24a', 'left');
+  }
+  function dareBanner(cx, y) {
+    const pay = darePays(), w = 660, s = 1 + Math.sin(clock * 4) * 0.012;
+    ctx.save(); ctx.translate(cx, y); ctx.scale(s, s);
+    roundRect(-w / 2, -32, w, 64, 32); ctx.fillStyle = '#7b4dff'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.stroke();
+    Art.icon.flag(ctx, -w / 2 + 42, 0, 20);
+    text(T.dare(dare), -w / 2 + 72, 1, 30, '#ffffff', 'left', 0, w - 100 - (pay ? 124 : 0));
+    if (pay) { Art.fish(ctx, w / 2 - 110, 0, 38, '#ff8a3c'); text('+' + DARE_PAY, w / 2 - 24, 1, 30, '#ffd24a', 'right'); }
     ctx.restore();
   }
 
@@ -497,6 +629,7 @@
 
     if (state === 'play' || state === 'dying') {
       text(String(score), cx, 96, 104, '#ffffff', 'center', 16);
+      if (dare && (!dareWon || dareRun)) dareTag(cx - ctx.measureText(String(score)).width / 2 - 24, 124);
       fishCount(save.fish + runFish, 58, 62);
       const z = ZONES[zoneIdx], n = ZONES[zoneIdx + 1];
       if (n) {
@@ -505,9 +638,9 @@
         if (k > 0) { roundRect(cx - w / 2 + 4, y - 6, Math.max(12, (w - 8) * k), 12, 6); ctx.fillStyle = '#ffd24a'; ctx.fill(); }
         Art.planet(ctx, n.mix[0], cx + w / 2 + 14, y, 22, clock);
       }
-      if (banner > 0 && state === 'play') {
-        const k = Math.min(1, (2.4 - banner) * 5) * Math.min(1, banner * 3);
-        ctx.globalAlpha = k; text(z.name, cx, viewH * 0.3, 66, '#ffd24a', 'center', 16); ctx.globalAlpha = 1;
+      if ((cheer || banner) > 0 && state === 'play') {
+        const left = cheer || banner, k = Math.min(1, (2.4 - left) * 5) * Math.min(1, left * 3);
+        ctx.globalAlpha = k; text(cheer ? T.dareWon(dare) : T.zones[zoneIdx], cx, cheer ? Math.max(350, viewH * 0.3) : viewH * 0.3, cheer ? 76 : 66, cheer ? '#8dffb0' : '#ffd24a', 'center', 16, WIDE); ctx.globalAlpha = 1;
       }
       if (brief > 0 && !toasts.length) { ctx.globalAlpha = Math.min(1, brief * 2, (3.6 - brief) * 4); missions(cx, 236, 50); ctx.globalAlpha = 1; }
     }
@@ -518,41 +651,47 @@
       Art.planet(ctx, 'moon', cx, mid + 90, 128, clock * 0.25);
       drawCat(cx, mid - 34, Math.sin(clock * 1.4) * 0.05, 1.75, look(), 'stand', 0);
       journey(cx, mid + 278, save.zone);
-      if (save.best) text('BEST ' + save.best, cx, mid + 336, 36, '#ffffff', 'center', 8);
-      ui.play = button('PLAY', cx - 100, mid + 430, 300, 104, '#8dffb0', '#4fd07a');
-      ui.looks = button('SUITS', cx + 158, mid + 430, 190, 104, '#ffd24a', '#e8a72c');
-      if (LOOKS.some((l) => l.cost && l.cost <= save.fish && !save.owned.includes(l.id))) { ctx.beginPath(); ctx.arc(cx + 246, mid + 384, 17, 0, TAU); ctx.fillStyle = '#ff5d8f'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke(); }
+      if (dare && !dareWon) dareBanner(cx, mid + 200);
+      if (save.best) text(T.best(save.best), cx, mid + 336, 36, '#ffffff', 'center', 8);
+      const n = shareScore(), sx = n ? cx + 85 : cx + 158;   // a third button when there is a score to send
+      ui.play = button(T.play, n ? cx - 174 : cx - 100, mid + 430, n ? 280 : 300, 104, '#8dffb0', '#4fd07a');
+      ui.looks = button(T.suits, sx, mid + 430, 190, 104, '#ffd24a', '#e8a72c');
+      if (n) { ui.share = button('', cx + 259, mid + 430, 110, 104, '#ff9dbb', '#e2668f'); Art.icon.send(ctx, cx + 259, mid + 426, 28); }
+      if (LOOKS.some((l) => l.cost && l.cost <= save.fish && !save.owned.includes(l.id))) { ctx.beginPath(); ctx.arc(sx + 88, mid + 384, 17, 0, TAU); ctx.fillStyle = '#ff5d8f'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke(); }
     }
 
     if (state === 'over') {
       ctx.fillStyle = 'rgba(28,19,64,0.62)'; ctx.fillRect(0, 0, viewW, viewH);
       if (!CAPTURE) { ui.mute = roundBtn(viewW - 62, 62, 36); Art.icon.sound(ctx, viewW - 62, 62, 23, !(save.muted || hostMuted)); }
       fishCount(save.fish, 58, 62);
-      const msg = newBest ? 'NEW BEST!' : newZone ? ZONES[save.zone].name + '!' : 'LOST IN SPACE';
-      text(msg, cx, mid - 420, 64, newBest || newZone ? '#ffd24a' : '#ff7fa3', 'center', 14);
+      const msg = dareRun ? T.dareWon(dare) : newBest ? T.newBest : newZone ? T.zones[save.zone] + '!' : T.lost;
+      text(msg, cx, mid - 420, 64, dareRun ? '#8dffb0' : newBest || newZone ? '#ffd24a' : '#ff7fa3', 'center', 14, WIDE);
       text(String(score), cx, mid - 300, 160, '#ffffff', 'center', 22);
       const n = ZONES[save.zone + 1];
-      text('BEST ' + save.best + (n ? '   NEXT: ' + n.name + ' AT ' + n.at : ''), cx, mid - 196, 30, '#ffd24a', 'center', 8);
+      text(T.best(save.best) + (n ? '   ' + T.next(T.zones[save.zone + 1], n.at) : ''), cx, mid - 196, 30, '#ffd24a', 'center', 8, WIDE);
       missions(cx, mid - 128, 52);
       let by = mid + 92;
-      if (!continued && Platform.rewardedAvailable && score > 0) { ui.cont = button('WATCH AD: CONTINUE', cx, by, 540, 96, '#8dffb0', '#4fd07a', 'ad'); by += 124; }
-      else if (continued && !bonusUsed && Platform.rewardedAvailable) { ui.bonus = button('WATCH AD: +' + BONUS + ' FISH', cx, by, 540, 96, '#8dffb0', '#4fd07a', 'ad'); by += 124; }
-      ui.retry = button('PLAY AGAIN', cx, by, 540, 96, '#7fd8ff', '#3fa9d6'); by += 124;
-      const wide = !Platform.shareAvailable;
-      ui.looks = button('SUITS', wide ? cx : cx - 160, by, wide ? 540 : 220, 96, '#ffd24a', '#e8a72c');
-      if (!wide) ui.share = button('CHALLENGE', cx + 120, by, 300, 96, '#ff9dbb', '#e2668f');
+      if (!continued && Platform.rewardedAvailable && score > 0) { ui.cont = button(T.adGo, cx, by, 540, 96, '#8dffb0', '#4fd07a', 'ad'); by += 124; }
+      else if (continued && !bonusUsed && Platform.rewardedAvailable) { ui.bonus = button(T.adBonus(BONUS), cx, by, 540, 96, '#8dffb0', '#4fd07a', 'ad'); by += 124; }
+      ui.retry = button(T.again, cx, by, 540, 96, '#7fd8ff', '#3fa9d6'); by += 124;
+      const back = dareRun && shareScore() > 0, wide = back || !shareScore();
+      if (back) { ui.share = button(T.dareBack, cx, by, 540, 96, '#ff9dbb', '#e2668f', 'send'); by += 124; }
+      ui.looks = button(T.suits, wide ? cx : cx - 160, by, wide ? 540 : 220, 96, '#ffd24a', '#e8a72c');
+      if (!wide) ui.share = button(T.challenge, cx + 120, by, 300, 96, '#ff9dbb', '#e2668f');
     }
 
     if (toasts.length) {
       const u = toasts[0], k = Math.min(1, u.t * 6, (1.7 - u.t) * 5), y = 250 - (1 - k) * 30;
       ctx.globalAlpha = Math.max(0, k); roundRect(cx - 250, y - 38, 500, 76, 38); ctx.fillStyle = '#2f9e5f'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.stroke();
-      text(u.a, cx - 212, y + 1, 36, '#ffffff', 'left'); Art.fish(ctx, cx + 130, y, 44, '#ff8a3c'); text('+' + u.b, cx + 164, y + 1, 36, '#ffd24a', 'left'); ctx.globalAlpha = 1;
+      if (u.b) { text(u.a, cx - 212, y + 1, 36, '#ffffff', 'left', 0, 306); Art.fish(ctx, cx + 130, y, 44, '#ff8a3c'); text('+' + u.b, cx + 164, y + 1, 36, '#ffd24a', 'left'); }
+      else text(u.a, cx, y + 1, 36, '#ffffff', 'center', 0, 440);
+      ctx.globalAlpha = 1;
     }
   }
   const BONUS = 15;
 
   function drawLooks(cx, mid) {
-    text('SUITS', cx, mid - 460, 72, '#ffd24a', 'center', 16);
+    text(T.suits, cx, mid - 460, 72, '#ffd24a', 'center', 16);
     fishCount(save.fish, 58, 62);
     ui.close = roundBtn(viewW - 62, 62, 36); Art.icon.close(ctx, viewW - 62, 62, 24);
     ui.cards = [];
@@ -561,9 +700,9 @@
       const own = save.owned.includes(l.id), on = save.look === l.id, can = own || save.fish >= l.cost;
       roundRect(x - w / 2, y - h / 2, w, h, 34); ctx.fillStyle = on ? '#8dffb0' : own ? '#efe9ff' : '#b9addf'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.stroke();
       drawCat(x, y + 78, 0, 2, l, 'stand', 0);
-      text(l.name, x, y + 118, 32, INK);
-      if (on) text('ON', x, y + 162, 32, '#1f7a45');
-      else if (own) text('WEAR', x, y + 162, 32, '#5a3fa8');
+      text(T.looks[l.id], x, y + 118, 32, INK, 'center', 0, w - 28);
+      if (on) text(T.on, x, y + 162, 32, '#1f7a45', 'center', 0, w - 28);
+      else if (own) text(T.wear, x, y + 162, 32, '#5a3fa8', 'center', 0, w - 28);
       else { Art.fish(ctx, x - 32, y + 162, 40, '#ff8a3c'); text(String(l.cost), x + 0, y + 163, 34, can ? '#1f7a45' : '#8a2f5a', 'left'); }
       ui.cards.push({ x: x - w / 2, y: y - h / 2, w, h, l });
     });
@@ -599,12 +738,12 @@
       return;
     }
     if (hit(ui.looks, x, y)) { play('tap'); looksFrom = state; state = 'looks'; return; }
-    if (state === 'menu') { play('tap'); startRun(); return; }
+    if (state === 'menu') { play('tap'); if (hit(ui.share, x, y)) sendDare(shareScore()); else startRun(); return; }
     if (state === 'over') {
       if (hit(ui.cont, x, y)) { busy = true; Platform.rewarded().then((ok) => { busy = false; if (ok) continueRun(); }); return; }
       if (hit(ui.bonus, x, y)) { busy = true; Platform.rewarded().then((ok) => { busy = false; if (ok) { bonusUsed = true; save.fish += BONUS; play('buy'); persist(); } }); return; }
       if (hit(ui.retry, x, y)) { play('tap'); retry(); return; }
-      if (hit(ui.share, x, y)) Platform.share('I scored ' + score + ' in Orbit Jump. Can you beat me?');
+      if (hit(ui.share, x, y)) sendDare(shareScore());
     }
   }
   canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); if (e.button === 0 || e.button === undefined) onTap(e.clientX, e.clientY); });
@@ -634,6 +773,7 @@
 
   if (/[?&]debug\b/.test(location.search)) {
     window.__oj = { s: () => ({ state, score, player, current, planets, save, zoneIdx, made, ui, scale, continued, audio: actx && actx.state, sounds: Object.keys(buffers), musicOn, slow }),
+      dare: () => ({ dare, dareWon, dareRun, pays: darePays() }), land: (n) => { score = n; player.from = current; land(planets[planets.indexOf(current) + 1]); },
       tap: () => onTap(-1000, -1000), at: (r) => onTap((r.x + r.w / 2) * scale, (r.y + r.h / 2) * scale), step: (dt) => update(dt), draw, aimed,
       set: (o) => Object.assign(save, o), mission, takeGift, today, retry, score: (n) => { score = n; made = Math.max(made, n); }, show: (s) => { state = s; }, cont: continueRun };
   }
@@ -665,6 +805,9 @@
       if (d && typeof d === 'object') save = Object.assign(save, d);
       if (!save.m || !Array.isArray(save.m.list) || save.m.list.length !== 3) newSet(0);
       if (!Array.isArray(save.owned) || !save.owned.length) save.owned = ['rookie'];
+      if (!Array.isArray(save.dares)) save.dares = [];
+      pickLanguage();
+      if (Platform.shareAvailable && Platform.challenge) dare = Platform.challenge();
       initAudio(); syncAudio();
       let n = 0; Platform.progress(10);
       return Promise.all(SFX.map((s) => loadSound(s).then(() => Platform.progress(10 + Math.round(++n / SFX.length * 90)))));

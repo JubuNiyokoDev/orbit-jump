@@ -5,6 +5,9 @@
   // AdsGram rewarded block id, from partner.adsgram.ai (public, not a secret). Empty = no ads yet.
   const ADSGRAM_BLOCK_ID = '67142';
   const BOT_LINK = 'https://t.me/OrbitJumpPlayBot/play';
+  const QS = new URLSearchParams(location.search);
+  // The score inside a challenge link, 0 if it is not exactly what we send. Anyone can write a link.
+  const scoreIn = (re, v) => { const m = re.exec(v || ''); return m ? +m[1] : 0; };
   // [/not-playgama]
 
   const P = {
@@ -35,9 +38,14 @@
     haptic(kind) {},
     shareAvailable: !!navigator.share,
   // [not-playgama]
-    share(text) {
-      if (navigator.share) navigator.share({ title: 'Orbit Jump', text, url: location.origin + location.pathname }).catch(() => {});
+    share(text, score) {
+      if (navigator.share) navigator.share({ title: 'Orbit Jump', text, url: location.origin + location.pathname + '?c=' + score }).catch(() => {});
     },
+    // Score to beat from the link that opened the game, 0 if none. Hosts without this have no challenges.
+    challenge() { return scoreIn(/^(\d{1,6})$/, QS.get('c')); },
+    // Languages to try, best first. Hosts without this stay in English.
+    userLang: '',
+    languages() { return [QS.get('lang'), P.userLang, navigator.language]; },
   // [/not-playgama]
   };
 
@@ -64,9 +72,12 @@
             else if (kind === 'die') h.notificationOccurred('error');
             else if (kind === 'coin') h.selectionChanged();
           };
+          const from = tg.initDataUnsafe || {};
+          if (from.user) P.userLang = from.user.language_code;
+          P.challenge = () => scoreIn(/^c_(\d{1,6})$/, from.start_param);
           P.shareAvailable = true;
-          P.share = (text) => {
-            const url = 'https://t.me/share/url?url=' + encodeURIComponent(BOT_LINK) + '&text=' + encodeURIComponent(text);
+          P.share = (text, score) => {
+            const url = 'https://t.me/share/url?url=' + encodeURIComponent(BOT_LINK + '?startapp=c_' + score) + '&text=' + encodeURIComponent(text);
             if (tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url, '_blank');
           };
         }
@@ -95,6 +106,7 @@
     const sdk = window.CrazyGames.SDK;
     P.name = 'crazygames';
     P.shareAvailable = false;
+    P.languages = null;
     P.init = () => sdk.init().catch(() => {});
     P.loadingStop = () => { try { sdk.game.loadingStop(); } catch (e) {} };
     P.gameplayStart = () => { try { sdk.game.gameplayStart(); } catch (e) {} };

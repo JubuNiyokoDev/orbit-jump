@@ -214,6 +214,15 @@
       g.save(); g.translate(x, y); g.strokeStyle = '#fff'; g.lineWidth = s * 0.34; g.lineCap = 'round';
       g.beginPath(); g.moveTo(-s * 0.6, -s * 0.6); g.lineTo(s * 0.6, s * 0.6); g.moveTo(s * 0.6, -s * 0.6); g.lineTo(-s * 0.6, s * 0.6); g.stroke(); g.restore();
     },
+    flag(g, x, y, s) { // the score to beat
+      g.save(); g.translate(x, y); g.scale(s, s); g.lineCap = g.lineJoin = 'round'; g.lineWidth = 0.24; g.strokeStyle = '#fff'; g.fillStyle = '#ff7fa3';
+      g.beginPath(); g.moveTo(-0.5, -0.8); g.lineTo(0.85, -0.38); g.lineTo(-0.5, 0.1); g.closePath(); g.fill();
+      g.beginPath(); g.moveTo(-0.55, -0.85); g.lineTo(-0.55, 0.9); g.stroke(); g.restore();
+    },
+    send(g, x, y, s) { // a paper plane
+      g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = INK; g.beginPath(); g.moveTo(-0.95, -0.1); g.lineTo(0.95, -0.85); g.lineTo(0.35, 0.85); g.lineTo(-0.1, 0.25); g.closePath(); g.fill();
+      g.strokeStyle = '#fff'; g.lineWidth = 0.13; g.lineCap = 'round'; g.beginPath(); g.moveTo(-0.1, 0.22); g.lineTo(0.55, -0.45); g.stroke(); g.restore();
+    },
     hand(g, x, y, s) { // a cat paw that taps
       g.save(); g.translate(x, y); g.lineJoin = 'round'; g.strokeStyle = INK; g.lineWidth = s * 0.1; g.fillStyle = '#fff';
       g.beginPath(); g.moveTo(-s * 0.42, s * 1.5); g.lineTo(-s * 0.45, s * 0.35); g.bezierCurveTo(-s * 0.75, -s * 0.2, -s * 0.35, -s * 0.6, 0, -s * 0.5);
