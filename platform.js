@@ -1,9 +1,11 @@
-// Platform adapter: one game, several hosts (plain web, Telegram Mini App, CrazyGames).
+// Platform adapter: one game, several hosts.
 // The game only talks to window.Platform, never to a host SDK directly.
 (function () {
+  // [not-playgama]
   // AdsGram rewarded block id, from partner.adsgram.ai (public, not a secret). Empty = no ads yet.
   const ADSGRAM_BLOCK_ID = '67142';
   const BOT_LINK = 'https://t.me/OrbitJumpPlayBot/play';
+  // [/not-playgama]
 
   const P = {
     name: 'web',
@@ -16,13 +18,30 @@
     rewarded() { return Promise.resolve(false); },
     interstitial: null, // () => Promise, set only on hosts that show an ad between runs
     onPause: null, onAudio: null, // set by the game: host asks to pause / mute
+    progress(percent) {},         // loading progress, 0 to 100
+  // [not-playgama]
+    // One JSON save. Hosts with their own storage replace both functions.
+    load() {
+      try {
+        const v = localStorage.getItem('oj_save');
+        if (v) return Promise.resolve(JSON.parse(v));
+        // players from version 1
+        const old = (k) => JSON.parse(localStorage.getItem('oj_' + k) || 'null');
+        return Promise.resolve({ best: old('best') || 0, fish: old('coins') || 0, muted: !!old('muted') });
+      } catch (e) { return Promise.resolve(null); }
+    },
+    save(data) { try { localStorage.setItem('oj_save', JSON.stringify(data)); } catch (e) {} },
+  // [/not-playgama]
     haptic(kind) {},
     shareAvailable: !!navigator.share,
+  // [not-playgama]
     share(text) {
       if (navigator.share) navigator.share({ title: 'Orbit Jump', text, url: location.origin + location.pathname }).catch(() => {});
     },
+  // [/not-playgama]
   };
 
+  // [not-playgama]
   // Telegram Mini App: Telegram passes its launch data in the URL hash.
   const inTelegram = /tgWebAppData|tgWebAppPlatform/.test(location.hash + location.search);
   if (inTelegram) {
@@ -92,6 +111,7 @@
       } catch (e) { resolve(false); }
     });
   }
+  // [/not-playgama]
 
   // Playgama Bridge v2: one build for Playgama and its partner portals.
   // Only the portal zip loads the Bridge script (see tools/build_portals.sh).
@@ -127,6 +147,12 @@
         P.interstitial = () => run(EV.INTERSTITIAL_STATE_CHANGED, () => ads.showInterstitial('retry'), () => ads.interstitialState);
       }
     }).catch(() => {});
+    P.load = () => b.storage.get(['save']).then((d) => {
+      const v = d && d[0];
+      return typeof v === 'string' ? JSON.parse(v) : (v || null);
+    }).catch(() => null);
+    P.save = (data) => { b.storage.set(['save'], [JSON.stringify(data)]).catch(() => {}); };
+    P.progress = (percent) => { try { b.setGameLoadingProgress(percent); } catch (e) {} };
     P.loadingStop = () => send('game_ready');
     P.gameplayStart = () => send('gameplay_started');
     P.gameplayStop = () => send('gameplay_stopped');
