@@ -1,6 +1,10 @@
 // Platform adapter: one game, several hosts (plain web, Telegram Mini App, CrazyGames).
 // The game only talks to window.Platform, never to a host SDK directly.
 (function () {
+  // AdsGram rewarded block id, from partner.adsgram.ai (public, not a secret). Empty = no ads yet.
+  const ADSGRAM_BLOCK_ID = '';
+  const BOT_LINK = 'https://t.me/OrbitJumpPlayBot?startapp';
+
   const P = {
     name: 'web',
     rewardedAvailable: false,
@@ -11,6 +15,10 @@
     happytime() {},
     rewarded() { return Promise.resolve(false); },
     haptic(kind) {},
+    shareAvailable: !!navigator.share,
+    share(text) {
+      if (navigator.share) navigator.share({ title: 'Orbit Jump', text, url: location.origin + location.pathname }).catch(() => {});
+    },
   };
 
   // Telegram Mini App: Telegram passes its launch data in the URL hash.
@@ -35,8 +43,26 @@
             else if (kind === 'die') h.notificationOccurred('error');
             else if (kind === 'coin') h.selectionChanged();
           };
+          P.shareAvailable = true;
+          P.share = (text) => {
+            const url = 'https://t.me/share/url?url=' + encodeURIComponent(BOT_LINK) + '&text=' + encodeURIComponent(text);
+            if (tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url, '_blank');
+          };
         }
-        resolve();
+        if (!ADSGRAM_BLOCK_ID) return resolve();
+        const ad = document.createElement('script');
+        ad.src = 'https://sad.adsgram.ai/js/sad.min.js';
+        ad.onload = () => {
+          try {
+            const controller = window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID });
+            P.rewardedAvailable = true;
+            // Rewarded: resolves only when the ad was watched to the end.
+            P.rewarded = () => controller.show().then(() => true).catch(() => false);
+          } catch (e) {}
+          resolve();
+        };
+        ad.onerror = () => resolve();
+        document.head.appendChild(ad);
       };
       s.onerror = () => resolve();
       document.head.appendChild(s);
@@ -47,6 +73,7 @@
   if (window.CrazyGames && window.CrazyGames.SDK) {
     const sdk = window.CrazyGames.SDK;
     P.name = 'crazygames';
+    P.shareAvailable = false;
     P.init = () => sdk.init().catch(() => {});
     P.loadingStop = () => { try { sdk.game.loadingStop(); } catch (e) {} };
     P.gameplayStart = () => { try { sdk.game.gameplayStart(); } catch (e) {} };

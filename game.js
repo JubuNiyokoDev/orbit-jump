@@ -277,7 +277,7 @@
     ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
   }
 
-  let ui = { mute: null, retry: null, cont: null };
+  let ui = { mute: null, retry: null, cont: null, share: null };
 
   function draw(time) {
     ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
@@ -374,9 +374,12 @@
       text(String(score), cx, viewH * 0.36, 150, '#ffffff', 'center', '900');
       text(score >= best && score > 0 ? 'NEW BEST!' : 'BEST ' + best, cx, viewH * 0.36 + 110, 38, '#ffd84a');
       text('● ' + coinsBank, cx, viewH * 0.36 + 165, 32, '#ffd84a', 'center', '700');
-      ui.retry = button('PLAY AGAIN', cx, viewH * 0.68, 380, 100, '#41e0ff');
+      let by = viewH * 0.62;
       ui.cont = (!continued && Platform.rewardedAvailable && score > 0)
-        ? button('▶  CONTINUE', cx, viewH * 0.68 + 130, 380, 100, '#7cff6b') : null;
+        ? button('▶  CONTINUE (AD)', cx, by, 420, 100, '#7cff6b') : null;
+      if (ui.cont) by += 120;
+      ui.retry = button('PLAY AGAIN', cx, by, 420, 100, '#41e0ff');
+      ui.share = Platform.shareAvailable ? button('CHALLENGE A FRIEND', cx, by + 120, 420, 100, '#ffd84a') : null;
     }
   }
 
@@ -395,7 +398,8 @@
         Platform.rewarded().then((ok) => { busy = false; if (ok) continueRun(); });
         return;
       }
-      if (hit(ui.retry, x, y)) startRun();
+      if (hit(ui.retry, x, y)) { startRun(); return; }
+      if (hit(ui.share, x, y)) Platform.share('I scored ' + score + ' in Orbit Jump 🪐 Can you beat me?');
     }
   }
   canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); onTap(e.clientX, e.clientY); });
