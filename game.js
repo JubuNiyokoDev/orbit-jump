@@ -30,6 +30,9 @@
     { id: 'coco', cost: 120, fur: '#a9704a', face: '#f3d9bd', suit: '#ffd24a', trim: '#e4572e' },
     { id: 'royal', cost: 200, fur: '#d9d2ff', face: '#ffffff', suit: '#7b4dff', trim: '#ffd24a' },
     { id: 'gold', cost: 400, fur: '#fff3c4', face: '#ffffff', suit: '#ffb800', trim: '#ff5d8f' },
+    // Winter event only: earned by playing, never sold.
+    { id: 'santa', cost: 0, key: 'gifts', goal: 12, hat: 'santa', fur: '#ffb35c', face: '#fff1dc', suit: '#e63946', trim: '#ffffff' },
+    { id: 'party', cost: 0, key: 'hops', goal: 200, hat: 'party', fur: '#cfc8ea', face: '#ffffff', suit: '#2f3aa8', trim: '#ffd24a' },
   ];
 
   // ---------- languages: every text of the game (English when a language is missing) ----------
@@ -39,7 +42,7 @@
   const TEXT = {
     en: {
       zones: ['MILKY WAY', 'COOKIE BELT', 'YARN NEBULA', 'CHEESE MOONS', 'FISHBOWL SEA', 'DONUT GALAXY'],
-      looks: { rookie: 'ROOKIE', mint: 'MINT', night: 'NIGHT', coco: 'COCO', royal: 'ROYAL', gold: 'GOLD' },
+      looks: { rookie: 'ROOKIE', mint: 'MINT', night: 'NIGHT', coco: 'COCO', royal: 'ROYAL', gold: 'GOLD', santa: 'SANTA', party: 'NEW YEAR' },
       kinds: { cookie: 'COOKIES', yarn: 'YARN BALLS', cheese: 'CHEESE MOONS', bowl: 'FISHBOWLS', donut: 'DONUTS' },
       runs: (n) => 'PLAY ' + n + ' RUNS', fish: (n) => 'CATCH ' + n + ' FISH IN ONE RUN', score: (n) => 'SCORE ' + n + ' IN ONE RUN',
       land: (n, k) => 'LAND ON ' + n + ' ' + T.kinds[k], leap: (n) => 'DO ' + n + ' SUPER LEAPS', row: (n) => n + ' SUPER LEAPS IN A ROW',
@@ -49,11 +52,14 @@
       play: 'PLAY', suits: 'SUITS', on: 'ON', wear: 'WEAR', best: (n) => 'BEST ' + n, next: (z, n) => 'NEXT: ' + z + ' AT ' + n,
       newBest: 'NEW BEST!', lost: 'LOST IN SPACE', again: 'PLAY AGAIN', challenge: 'CHALLENGE',
       dare: (n) => 'A FRIEND SCORED ' + n + '. BEAT IT!', dareWon: (n) => 'YOU BEAT ' + n + '!', dareDone: 'CHALLENGE WON', dareBack: 'CHALLENGE BACK',
+      bank: 'BANK', bagHint: 'BANK YOUR FISH OR LOSE HALF', lostFish: (n) => 'YOU LOST ' + n + ' FISH', adSave: (n) => 'AD: CONTINUE, SAVE ' + n + ' FISH', bagSaved: 'BAG SAVED',
+      wake: 'SOMETHING IS FOLLOWING YOU...', wakeSub: 'KEEP JUMPING!', eaten: 'CHOMP!',
+      event: 'WINTER PARTY UNTIL JANUARY 6 (UTC)', gifts: (n) => 'CATCH ' + n + ' GIFTS', hops: (n) => 'LAND ON ' + n + ' PLANETS', newSuit: (s) => 'NEW SUIT: ' + s,
       share: (n) => 'I scored ' + n + ' in Orbit Jump. Can you beat me?',
     },
     es: {
       zones: ['VÍA LÁCTEA', 'CINTURÓN DE GALLETAS', 'NEBULOSA DE LANA', 'LUNAS DE QUESO', 'MAR DE PECERAS', 'GALAXIA DONUT'],
-      looks: { rookie: 'NOVATO', mint: 'MENTA', night: 'NOCHE', coco: 'COCO', royal: 'REAL', gold: 'ORO' },
+      looks: { rookie: 'NOVATO', mint: 'MENTA', night: 'NOCHE', coco: 'COCO', royal: 'REAL', gold: 'ORO', santa: 'SANTA', party: 'AÑO NUEVO' },
       kinds: { cookie: 'GALLETAS', yarn: 'OVILLOS', cheese: 'LUNAS DE QUESO', bowl: 'PECERAS', donut: 'DONUTS' },
       runs: (n) => 'JUEGA ' + n + ' PARTIDAS', fish: (n) => 'ATRAPA ' + n + ' PECES EN UNA PARTIDA', score: (n) => 'HAZ ' + n + ' PUNTOS EN UNA PARTIDA',
       land: (n, k) => 'ATERRIZA EN ' + n + ' ' + T.kinds[k], leap: (n) => 'HAZ ' + n + ' SUPERSALTOS', row: (n) => n + ' SUPERSALTOS SEGUIDOS',
@@ -63,11 +69,14 @@
       play: 'JUGAR', suits: 'TRAJES', on: 'PUESTO', wear: 'USAR', best: (n) => 'RÉCORD ' + n, next: (z, n) => 'SIGUIENTE: ' + z + ' A LOS ' + n,
       newBest: '¡NUEVO RÉCORD!', lost: 'PERDIDO EN EL ESPACIO', again: 'JUGAR OTRA VEZ', challenge: 'RETAR',
       dare: (n) => 'UN AMIGO HIZO ' + n + '. ¡SUPÉRALO!', dareWon: (n) => '¡SUPERASTE LOS ' + n + '!', dareDone: '¡RETO SUPERADO!', dareBack: 'DEVOLVER EL RETO',
+      bank: 'GUARDAR', bagHint: 'GUARDA TUS PECES O PERDERÁS LA MITAD', lostFish: (n) => 'PERDISTE ' + n + (n > 1 ? ' PECES' : ' PEZ'), adSave: (n) => 'ANUNCIO: SEGUIR Y SALVAR ' + n, bagSaved: '¡BOLSA SALVADA!',
+      wake: 'ALGO TE SIGUE...', wakeSub: '¡NO DEJES DE SALTAR!', eaten: '¡ÑAM!',
+      event: 'FIESTA NAVIDEÑA HASTA EL 6 DE ENERO (UTC)', gifts: (n) => 'ATRAPA ' + n + ' REGALOS', hops: (n) => 'ATERRIZA EN ' + n + ' PLANETAS', newSuit: (s) => 'TRAJE NUEVO: ' + s,
       share: (n) => 'Mi puntuación en Orbit Jump: ' + n + '. ¿Me superas?',
     },
     pt: {
       zones: ['VIA LÁCTEA', 'CINTURÃO DE COOKIES', 'NEBULOSA DE LÃ', 'LUAS DE QUEIJO', 'MAR DE AQUÁRIOS', 'GALÁXIA DONUT'],
-      looks: { rookie: 'NOVATO', mint: 'MENTA', night: 'NOITE', coco: 'COCO', royal: 'REAL', gold: 'OURO' },
+      looks: { rookie: 'NOVATO', mint: 'MENTA', night: 'NOITE', coco: 'COCO', royal: 'REAL', gold: 'OURO', santa: 'NOEL', party: 'ANO NOVO' },
       kinds: { cookie: 'COOKIES', yarn: 'NOVELOS', cheese: 'LUAS DE QUEIJO', bowl: 'AQUÁRIOS', donut: 'DONUTS' },
       runs: (n) => 'JOGUE ' + n + ' PARTIDAS', fish: (n) => 'PEGUE ' + n + ' PEIXES NUMA PARTIDA', score: (n) => 'FAÇA ' + n + ' PONTOS NUMA PARTIDA',
       land: (n, k) => 'POUSE EM ' + n + ' ' + T.kinds[k], leap: (n) => 'FAÇA ' + n + ' SUPERSALTOS', row: (n) => n + ' SUPERSALTOS SEGUIDOS',
@@ -77,11 +86,14 @@
       play: 'JOGAR', suits: 'TRAJES', on: 'EM USO', wear: 'USAR', best: (n) => 'RECORDE ' + n, next: (z, n) => 'PRÓXIMA: ' + z + ' COM ' + n,
       newBest: 'NOVO RECORDE!', lost: 'PERDIDO NO ESPAÇO', again: 'JOGAR DE NOVO', challenge: 'DESAFIAR',
       dare: (n) => 'UM AMIGO FEZ ' + n + '. SUPERE!', dareWon: (n) => 'VOCÊ PASSOU DE ' + n + '!', dareDone: 'DESAFIO VENCIDO', dareBack: 'DESAFIAR DE VOLTA',
+      bank: 'GUARDAR', bagHint: 'GUARDE SEUS PEIXES OU PERCA METADE', lostFish: (n) => 'VOCÊ PERDEU ' + n + (n > 1 ? ' PEIXES' : ' PEIXE'), adSave: (n) => 'ANÚNCIO: SEGUIR E SALVAR ' + n, bagSaved: 'SACOLA SALVA!',
+      wake: 'TEM ALGO ATRÁS DE VOCÊ...', wakeSub: 'NÃO PARE DE PULAR!', eaten: 'NHAC!',
+      event: 'FESTA DE FIM DE ANO ATÉ 6 DE JANEIRO (UTC)', gifts: (n) => 'PEGUE ' + n + ' PRESENTES', hops: (n) => 'POUSE EM ' + n + ' PLANETAS', newSuit: (s) => 'TRAJE NOVO: ' + s,
       share: (n) => 'Fiz ' + n + ' no Orbit Jump. Consegue me vencer?',
     },
     ru: {
       zones: ['МЛЕЧНЫЙ ПУТЬ', 'ПОЯС ПЕЧЕНЕК', 'ТУМАННОСТЬ КЛУБКОВ', 'СЫРНЫЕ ЛУНЫ', 'МОРЕ АКВАРИУМОВ', 'ГАЛАКТИКА ПОНЧИКОВ'],
-      looks: { rookie: 'НОВИЧОК', mint: 'МЯТА', night: 'НОЧЬ', coco: 'КАКАО', royal: 'КОРОЛЬ', gold: 'ЗОЛОТО' },
+      looks: { rookie: 'НОВИЧОК', mint: 'МЯТА', night: 'НОЧЬ', coco: 'КАКАО', royal: 'КОРОЛЬ', gold: 'ЗОЛОТО', santa: 'САНТА', party: 'НОВЫЙ ГОД' },
       kinds: { cookie: ['ПЕЧЕНЬКУ', 'ПЕЧЕНЬКИ', 'ПЕЧЕНЕК'], yarn: ['КЛУБОК', 'КЛУБКА', 'КЛУБКОВ'], cheese: ['СЫРНУЮ ЛУНУ', 'СЫРНЫЕ ЛУНЫ', 'СЫРНЫХ ЛУН'], bowl: ['АКВАРИУМ', 'АКВАРИУМА', 'АКВАРИУМОВ'], donut: ['ПОНЧИК', 'ПОНЧИКА', 'ПОНЧИКОВ'] },
       runs: (n) => 'СЫГРАЙ ' + ru(n, 'РАЗ', 'РАЗА', 'РАЗ'), fish: (n) => 'ПОЙМАЙ ' + ru(n, 'РЫБКУ', 'РЫБКИ', 'РЫБОК') + ' ЗА ЗАБЕГ', score: (n) => 'НАБЕРИ ' + ru(n, 'ОЧКО', 'ОЧКА', 'ОЧКОВ') + ' ЗА ЗАБЕГ',
       land: (n, k) => 'СЯДЬ НА ' + ru(n, ...T.kinds[k]), leap: (n) => 'СДЕЛАЙ ' + ru(n, 'СУПЕРПРЫЖОК', 'СУПЕРПРЫЖКА', 'СУПЕРПРЫЖКОВ'), row: (n) => ru(n, 'СУПЕРПРЫЖОК', 'СУПЕРПРЫЖКА', 'СУПЕРПРЫЖКОВ') + ' ПОДРЯД',
@@ -91,11 +103,14 @@
       play: 'ИГРАТЬ', suits: 'КОСТЮМЫ', on: 'ВЫБРАН', wear: 'НАДЕТЬ', best: (n) => 'РЕКОРД ' + n, next: (z, n) => 'ДАЛЬШЕ: ' + z + ' — ' + n,
       newBest: 'НОВЫЙ РЕКОРД!', lost: 'ПОТЕРЯЛСЯ В КОСМОСЕ', again: 'ЕЩЁ РАЗ', challenge: 'ВЫЗОВ',
       dare: (n) => 'ДРУГ НАБРАЛ ' + n + '. ПОБЕЙ!', dareWon: (n) => 'СЧЁТ ' + n + ' ПОБИТ!', dareDone: 'ВЫЗОВ ВЫПОЛНЕН', dareBack: 'ВЫЗОВ В ОТВЕТ',
+      bank: 'СПРЯТАТЬ', bagHint: 'СПРЯЧЬ РЫБОК, ИЛИ ПОТЕРЯЕШЬ ПОЛОВИНУ', lostFish: (n) => 'МИНУС ' + ruFish(n), adSave: (n) => 'РЕКЛАМА: ДАЛЬШЕ И СПАСТИ ' + n, bagSaved: 'УЛОВ СПАСЁН',
+      wake: 'ЗА ТОБОЙ КТО-ТО КРАДЁТСЯ...', wakeSub: 'НЕ СТОЙ НА МЕСТЕ!', eaten: 'ХРУМ!',
+      event: 'ЗИМНИЙ ПРАЗДНИК ПО 6 ЯНВАРЯ (UTC)', gifts: (n) => 'ПОЙМАЙ ' + ru(n, 'ПОДАРОК', 'ПОДАРКА', 'ПОДАРКОВ'), hops: (n) => 'СЯДЬ НА ' + ru(n, 'ПЛАНЕТУ', 'ПЛАНЕТЫ', 'ПЛАНЕТ'), newSuit: (s) => 'НОВЫЙ КОСТЮМ: ' + s,
       share: (n) => 'Мой счёт в Orbit Jump: ' + n + '. Побьёшь?',
     },
     fr: {
       zones: ['VOIE LACTÉE', 'CEINTURE DE COOKIES', 'NÉBULEUSE DE LAINE', 'LUNES DE FROMAGE', 'MER DES BOCAUX', 'GALAXIE DONUT'],
-      looks: { rookie: 'RECRUE', mint: 'MENTHE', night: 'NUIT', coco: 'COCO', royal: 'ROYAL', gold: 'OR' },
+      looks: { rookie: 'RECRUE', mint: 'MENTHE', night: 'NUIT', coco: 'COCO', royal: 'ROYAL', gold: 'OR', santa: 'NOËL', party: 'NOUVEL AN' },
       kinds: { cookie: 'COOKIES', yarn: 'PELOTES', cheese: 'LUNES DE FROMAGE', bowl: 'BOCAUX', donut: 'DONUTS' },
       runs: (n) => 'JOUE ' + n + ' PARTIES', fish: (n) => 'PÊCHE ' + n + ' POISSONS EN UNE PARTIE', score: (n) => 'FAIS ' + n + ' POINTS EN UNE PARTIE',
       land: (n, k) => 'ATTERRIS SUR ' + n + ' ' + T.kinds[k], leap: (n) => 'FAIS ' + n + ' SUPER SAUTS', row: (n) => n + ' SUPER SAUTS D’AFFILÉE',
@@ -105,11 +120,14 @@
       play: 'JOUER', suits: 'TENUES', on: 'PORTÉE', wear: 'METTRE', best: (n) => 'RECORD ' + n, next: (z, n) => 'ENSUITE : ' + z + ' À ' + n,
       newBest: 'NOUVEAU RECORD !', lost: 'PERDU DANS L’ESPACE', again: 'REJOUER', challenge: 'DÉFIER',
       dare: (n) => 'UN AMI A FAIT ' + n + '. FAIS MIEUX !', dareWon: (n) => 'TU AS BATTU ' + n + ' !', dareDone: 'DÉFI RELEVÉ !', dareBack: 'DÉFIER EN RETOUR',
+      bank: 'À L’ABRI', bagHint: 'METS TES POISSONS À L’ABRI OU PERDS LA MOITIÉ', lostFish: (n) => 'TU AS PERDU ' + n + (n > 1 ? ' POISSONS' : ' POISSON'), adSave: (n) => 'PUB : CONTINUER, EN SAUVER ' + n, bagSaved: 'SAC SAUVÉ !',
+      wake: 'QUELQUE CHOSE TE SUIT...', wakeSub: 'NE T’ARRÊTE PAS !', eaten: 'CROC !',
+      event: 'FÊTE D’HIVER JUSQU’AU 6 JANVIER (UTC)', gifts: (n) => 'ATTRAPE ' + n + ' CADEAUX', hops: (n) => 'ATTERRIS SUR ' + n + ' PLANÈTES', newSuit: (s) => 'NOUVELLE TENUE : ' + s,
       share: (n) => 'J’ai fait ' + n + ' à Orbit Jump. Tu peux me battre ?',
     },
     id: {
       zones: ['BIMA SAKTI', 'SABUK KUKIS', 'NEBULA BENANG', 'BULAN KEJU', 'LAUT AKUARIUM', 'GALAKSI DONAT'],
-      looks: { rookie: 'PEMULA', mint: 'MINT', night: 'MALAM', coco: 'COKELAT', royal: 'RAJA', gold: 'EMAS' },
+      looks: { rookie: 'PEMULA', mint: 'MINT', night: 'MALAM', coco: 'COKELAT', royal: 'RAJA', gold: 'EMAS', santa: 'SANTA', party: 'TAHUN BARU' },
       kinds: { cookie: 'KUKIS', yarn: 'BOLA BENANG', cheese: 'BULAN KEJU', bowl: 'AKUARIUM', donut: 'DONAT' },
       runs: (n) => 'MAIN ' + n + ' KALI', fish: (n) => 'TANGKAP ' + n + ' IKAN SEKALI MAIN', score: (n) => 'RAIH SKOR ' + n + ' SEKALI MAIN',
       land: (n, k) => 'MENDARAT DI ' + n + ' ' + T.kinds[k], leap: (n) => 'LAKUKAN ' + n + ' LOMPATAN SUPER', row: (n) => n + ' LOMPATAN SUPER BERUNTUN',
@@ -119,6 +137,9 @@
       play: 'MAIN', suits: 'KOSTUM', on: 'DIPAKAI', wear: 'PAKAI', best: (n) => 'REKOR ' + n, next: (z, n) => 'BERIKUTNYA: ' + z + ' DI ' + n,
       newBest: 'REKOR BARU!', lost: 'HILANG DI ANGKASA', again: 'MAIN LAGI', challenge: 'TANTANG',
       dare: (n) => 'TEMANMU DAPAT ' + n + '. KALAHKAN!', dareWon: (n) => 'SKOR ' + n + ' TERLEWATI!', dareDone: 'TANTANGAN MENANG', dareBack: 'TANTANG BALIK',
+      bank: 'SIMPAN', bagHint: 'SIMPAN IKANMU ATAU HILANG SEPARUH', lostFish: (n) => 'KAMU KEHILANGAN ' + n + ' IKAN', adSave: (n) => 'IKLAN: LANJUT, SELAMATKAN ' + n, bagSaved: 'TAS SELAMAT',
+      wake: 'ADA YANG MENGIKUTIMU...', wakeSub: 'TERUS LOMPAT!', eaten: 'HAP!',
+      event: 'PESTA MUSIM DINGIN SAMPAI 6 JANUARI (UTC)', gifts: (n) => 'TANGKAP ' + n + ' KADO', hops: (n) => 'MENDARAT DI ' + n + ' PLANET', newSuit: (s) => 'KOSTUM BARU: ' + s,
       share: (n) => 'Skorku ' + n + ' di Orbit Jump. Bisa kalahkan aku?',
     },
   };
@@ -151,7 +172,7 @@
   }
 
   // ---------- save (through the host adapter only) ----------
-  let save = { best: 0, fish: 0, muted: false, look: 'rookie', owned: ['rookie'], zone: 0, runs: 0, tut: false, day: 0, streak: 0, m: null, dares: [], dareDay: 0 };
+  let save = { best: 0, fish: 0, muted: false, look: 'rookie', owned: ['rookie'], zone: 0, runs: 0, tut: false, day: 0, streak: 0, m: null, dares: [], dareDay: 0, banks: 0, wakes: 0, ev: null };
   function persist() { Platform.save(save); }
   function look() { return LOOKS.find((l) => l.id === save.look) || LOOKS[0]; }
 
@@ -213,6 +234,52 @@
   function shareScore() { return Platform.shareAvailable ? score || save.best : 0; }   // 0: nothing to send
   function sendDare(n) { Platform.share(T.share(n), n); }
 
+  // ---------- the bag: fish of this run, at risk until they are banked ----------
+  const MULT = [[18, 3], [10, 2], [5, 1.5], [0, 1]];   // jumps since the bag was last banked
+  let bag = 0, bagHops = 0, lostFish = 0, bagPop = 0;
+  function mult() { return MULT.find((m) => bagHops >= m[0])[1]; }
+  function worth() { return Math.floor(bag * mult()); }
+  function bank() {
+    const n = worth(); if (state !== 'play' || !player.attached || !n) return;
+    save.fish += n; save.banks++; bag = 0; bagHops = 0; persist();
+    if (awake) near = Math.min(Math.max(near, 0.88), near + 0.1);   // the clink is heard
+    popups.push({ x: player.x, y: player.y - 60, text: '+' + n, t: 0, gold: true }); burst(player.x, player.y, '#ffd24a', 14, 380); play('buy', 1.1, 0.6); Platform.haptic('coin');
+  }
+
+  // ---------- the pursuer: comes closer while the cat waits, falls back with each jump ----------
+  const WAKE_HOPS = 5, HUNT = 0.31, REST = 0.7;   // HUNT: how much closer for one full turn of the planet
+  let near = 0, nearShown = 0, awake = false, risen = 0, hops = 0, wake = 0, deadBy = '', beatT = 0, pulse = 0, biteTop = 0, bitten = false;
+  function wakeUp() {
+    awake = true; near = 0; roar(0.5);
+    if (save.wakes < 3) { save.wakes++; wake = 2.6; }
+  }
+  function hunt(dt, real) {
+    if (awake && state === 'play' && player.attached && current.stood > REST) near += dt * Math.abs(current.speed) / TAU * HUNT * (1 + Math.min(score, 80) * 0.012);
+    nearShown += (Math.min(near, 1) - nearShown) * Math.min(1, real * 6); risen += ((awake ? 1 : 0) - risen) * Math.min(1, real * 2.5);
+    pulse = Math.max(0, pulse - real * 4); beatT -= real;
+    if (musicGain) musicGain.gain.value = 0.55 * (1 - nearShown * 0.6);
+    if (state === 'play' && near > 0.3 && beatT <= 0) { heartbeat(near); pulse = 1; beatT = 1.1 - Math.min(near, 1) * 0.72; if (near > 0.65) Platform.haptic('land'); }
+    if (state === 'play' && near >= 1) { deadBy = 'bite'; biteTop = monsterTop(); player.vx = player.vy = 0; die(); }
+  }
+
+  // ---------- winter event: 15 December to 6 January, UTC, every year ----------
+  function season(d) {
+    const m = d.getUTCMonth(), n = d.getUTCDate();
+    return { on: m === 11 ? n >= 15 : m === 0 && n <= 6, fire: m === 11 ? n === 31 : m === 0 && n <= 2, year: d.getUTCFullYear() - (m === 0 ? 1 : 0) };
+  }
+  let fest = season(new Date());
+  function checkSeason() {
+    fest = season(new Date());
+    const e = save.ev; if (fest.on && !(e && e.y === fest.year && e.gifts >= 0 && e.hops >= 0)) save.ev = { y: fest.year, gifts: 0, hops: 0 };
+  }
+  function festive(key) {
+    if (!fest.on) return;
+    const n = ++save.ev[key], l = LOOKS.find((k) => k.key === key);
+    if (n < l.goal || save.owned.includes(l.id)) return;
+    save.owned.push(l.id); toasts.push({ a: T.newSuit(T.looks[l.id]), b: 0, t: 0 }); play('zone', 1.2, 0.6); Platform.happytime(); persist();
+    ['#e63946', '#ffffff', '#ffd24a'].forEach((c) => burst(player.x, player.y, c, 18, 600));
+  }
+
   // ---------- sound: real files, played through Web Audio ----------
   let actx = null, master = null, musicGain = null, musicOn = false, hostMuted = false, hidden = false;
   const buffers = {};
@@ -249,6 +316,18 @@
     s.connect(g); g.connect(master); s.start();
   }
 
+  // Sounds of the pursuer, made on the spot.
+  function tone(type, from, to, dur, vol, wait) {
+    if (!actx || save.muted || hostMuted || actx.state !== 'running') return;
+    const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + (wait || 0);
+    o.type = type; o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.03, dur / 4)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02);
+  }
+  function heartbeat(k) { const v = 0.25 + k * 0.55; tone('triangle', 120, 46, 0.16, v); tone('triangle', 100, 40, 0.2, v * 0.75, 0.17 - k * 0.04); }
+  function roar(v) { tone('sawtooth', 130, 48, 0.9, v * 0.35); tone('sawtooth', 97, 41, 1.1, v * 0.35, 0.05); tone('triangle', 70, 38, 1.2, v, 0); }
+  function chomp() { tone('square', 210, 60, 0.09, 0.4); tone('triangle', 150, 40, 0.25, 0.9); tone('square', 170, 70, 0.07, 0.2, 0.38); tone('square', 160, 65, 0.07, 0.18, 0.62); }
+
   // ---------- sky ----------
   const stars = [];
   for (let i = 0; i < 110; i++) stars.push({ x: Math.random(), y: Math.random(), z: 0.2 + Math.random() * 0.8, big: Math.random() < 0.12 });
@@ -258,7 +337,7 @@
   // ---------- game state ----------
   let state = 'loading';       // loading | menu | looks | play | dying | over
   let planets = [], treats = [], particles = [], trail = [], popups = [];
-  let player, current, camY = 0, score = 0, runFish = 0, flightT, shake, deadT, continued, topY, made, clock = 0;
+  let player, current, camY = 0, score = 0, flightT, shake, deadT, continued, topY, made, clock = 0;
   let zoneIdx = 0, zoneBlend = 1, banner = 0, newBest = false, newZone = false, squash = 0, combo = 0, slow = 1, caught = 0, bonusUsed = false, brief = 0;
 
   function rand(a, b) { return a + Math.random() * (b - a); }
@@ -281,13 +360,14 @@
     const gap = Math.min(rand(265, 330) + level * 1.4, 430);
     const y = topY - gap, prev = planets[planets.length - 1], p = makePlanet(y, level);
     planets.push(p);
-    if (prev && Math.random() < 0.6) treats.push({ x: (prev.x + p.x) / 2 + rand(-50, 50), y: (prev.y + p.y) / 2, t: rand(0, 6), taken: false });
+    if (prev && Math.random() < 0.6) treats.push({ x: (prev.x + p.x) / 2 + rand(-50, 50), y: (prev.y + p.y) / 2, t: rand(0, 6), taken: false, gift: fest.on && Math.random() < 0.3 });
     topY = y;
   }
 
   function reset() {
-    planets = []; treats = []; particles = []; trail = []; popups = [];
-    score = 0; runFish = 0; flightT = 0; shake = 0; deadT = 0; continued = false; made = 1; combo = 0; caught = 0; bonusUsed = false; brief = 0; dareRun = false; cheer = 0;
+    checkSeason(); planets = []; treats = []; particles = []; trail = []; popups = [];
+    bag = bagHops = lostFish = bagPop = hops = near = nearShown = risen = wake = pulse = 0; awake = bitten = false; deadBy = '';
+    score = 0; flightT = 0; shake = 0; deadT = 0; continued = false; made = 1; combo = 0; caught = 0; bonusUsed = false; brief = 0; dareRun = false; cheer = 0;
     zoneIdx = 0; zoneBlend = 1; banner = 0; newBest = false; newZone = false; squash = 0;
     const first = makePlanet(0, 0);
     first.x = first.baseX = colX + COL_W / 2; first.r = first.r0 = 88; first.moveAmp = 0; first.speed = 1.2;
@@ -333,9 +413,11 @@
 
   function die() {
     state = 'dying'; deadT = 0; shake = 16;
-    play('lose', 1, 0.6); Platform.haptic('die'); Platform.gameplayStop();
+    if (deadBy !== 'bite') play('lose', 1, 0.6);
+    Platform.haptic('die'); Platform.gameplayStop();
     newBest = score > save.best; if (newBest) save.best = score;
-    save.fish += runFish; runFish = 0;
+    const n = worth(); lostFish = Math.floor(n / 2); save.fish += n - lostFish; bag = 0; bagHops = 0;
+    for (let i = 0; i < Math.min(lostFish, 12); i++) particles.push({ x: player.x, y: player.y, vx: rand(-420, 420), vy: rand(-620, -120), life: rand(0.9, 1.5), max: 0.8, fish: true, r: rand(-3, 3) });
     if (!continued) mission('runs', 1);
     save.runs++; persist();
   }
@@ -347,7 +429,8 @@
 
   function continueRun() {
     // Back on the last planet, made safe again.
-    continued = true; combo = 0;
+    continued = true; combo = 0; near = 0; deadBy = ''; bitten = false; bagHops = 0;
+    if (lostFish) { save.fish += lostFish; toasts.push({ a: T.bagSaved, b: lostFish, t: 0 }); lostFish = 0; persist(); }
     current.gone = false; current.stood = 0; current.r = current.r0;
     if (planets.indexOf(current) < 0) planets.unshift(current);
     player.attached = true; player.rel = -Math.PI / 2 - current.angle;
@@ -368,6 +451,9 @@
       popups.push({ x: player.x, y: player.y - 50, text: steps > 1 ? '+' + gained + ' ' + T.superLeap : '+1', t: 0, gold: steps > 1 });
       mission('score', score, true); mission('land', 1, false, p.kind);
       if (steps > 1) { mission('leap', 1); mission('row', combo, true); }
+      const x = mult(); bagHops++; if (mult() > x) bagPop = 1;
+      near = Math.max(0, near - (steps > 1 ? 0.55 : 0.27)); festive('hops');
+      if (++hops === WAKE_HOPS && save.tut && save.runs > 0) wakeUp();
     }
     burst(player.x, player.y, BURST[p.kind], 14, 320);
     if (dare && !dareWon && score > dare) winDare();
@@ -410,7 +496,7 @@
         trail.push({ x: player.x, y: player.y }); if (trail.length > 12) trail.shift();
         for (const c of treats) {
           if (!c.taken && Math.hypot(c.x - player.x, c.y - player.y) < 46) {
-            c.taken = true; runFish++; caught++; mission('fish', caught, true); play('fish', rand(0.95, 1.15), 0.4); Platform.haptic('coin'); burst(c.x, c.y, '#ffb35c', 9, 260);
+            c.taken = true; bag += c.gift ? 2 : 1; caught++; if (c.gift) { festive('gifts'); popups.push({ x: c.x, y: c.y, text: '+2', t: 0, gold: true }); } mission('fish', caught, true); play('fish', rand(0.95, 1.15), 0.4); Platform.haptic('coin'); burst(c.x, c.y, c.gift ? '#e63946' : '#ffb35c', 9, 260);
           }
         }
         for (const p of planets) {
@@ -425,12 +511,15 @@
     }
     if (state === 'dying') {
       deadT += dt; player.x += player.vx * dt * 0.25; player.y += player.vy * dt * 0.25;
-      if (deadT > 0.9) state = 'over';
+      if (deadBy === 'bite' && !bitten && deadT > 0.3) { bitten = true; shake = 22; chomp(); burst(player.x, player.y, '#ffffff', 16, 520); burst(player.x, player.y, '#f4ff7a', 12, 420); }
+      if (deadT > (deadBy === 'bite' ? 1.5 : 0.9)) state = 'over';
     }
 
+    hunt(dt, real);
     camY += (current.y - viewH * 0.68 - camY) * Math.min(1, dt * 4);
     shake = Math.max(0, shake - dt * 40); squash = Math.max(0, squash - dt * 5);
-    zoneBlend = Math.min(1, zoneBlend + real * 0.8); cheer = Math.max(0, cheer - real); if (!cheer) banner = Math.max(0, banner - real); brief = Math.max(0, brief - real);
+    zoneBlend = Math.min(1, zoneBlend + real * 0.8); cheer = Math.max(0, cheer - real); if (!cheer) { if (wake) wake = Math.max(0, wake - real); else banner = Math.max(0, banner - real); } bagPop = Math.max(0, bagPop - real * 2);
+    if (state === 'menu' && fest.fire) fireworks(real); brief = Math.max(0, brief - real);
     if (toasts.length && (toasts[0].t += real) > 1.7) toasts.shift();
     for (const q of particles) { q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 0.96; q.vy *= 0.96; q.life -= dt; }
     particles = particles.filter((q) => q.life > 0);
@@ -559,12 +648,83 @@
       else { ctx.beginPath(); ctx.arc(x, y, s.z * 2.4, 0, TAU); ctx.fill(); }
     }
     ctx.globalAlpha = 1;
+    if (!fest.on) return;
+    ctx.fillStyle = '#ffffff';
+    for (const f of flakes) {
+      const H = viewH + 40, y = ((f.y * H + clock * (35 + f.z * 75) - camY * f.z * 0.35) % H + H) % H - 20, x = f.x * viewW + Math.sin(clock * (0.5 + f.z) + f.y * 30) * 26;
+      ctx.globalAlpha = 0.35 + f.z * 0.5; ctx.beginPath(); ctx.arc(x, y, 2.5 + f.z * 4.5, 0, TAU); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // Winter: snow, a string of warm lights, fireworks around New Year.
+  const flakes = []; for (let i = 0; i < 80; i++) flakes.push({ x: Math.random(), y: Math.random(), z: Math.random() });
+  const BULBS = ['#ffd24a', '#ff8a3c', '#ff5d6c', '#ffe9b0'];
+  function drawLights() {
+    if (!fest.on) return;
+    const n = Math.max(3, Math.round(viewW / 240)), span = viewW / n, sag = 26;
+    ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(0, 2); for (let i = 0; i < n; i++) ctx.quadraticCurveTo((i + 0.5) * span, 2 + sag * 2, (i + 1) * span, 2); ctx.stroke();
+    for (let i = 0; i < n * 4; i++) {
+      const u = (i % 4 + 0.5) / 4, x = (Math.floor(i / 4) + u) * span, y = 2 + sag * 4 * u * (1 - u) + 8, on = 0.6 + Math.sin(clock * 2.6 + i * 1.9) * 0.4;
+      ctx.fillStyle = BULBS[i % 4]; ctx.globalAlpha = 0.3 * on; ctx.beginPath(); ctx.arc(x, y, 24, 0, TAU); ctx.fill();
+      ctx.globalAlpha = 1; ctx.beginPath(); ctx.ellipse(x, y, 7, 9.5, 0, 0, TAU); ctx.fill(); ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = '#ffffff'; ctx.globalAlpha = 0.75 * on; ctx.beginPath(); ctx.arc(x - 2, y - 2, 3, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
+    }
+  }
+  let rockets = [], rocketT = 0;
+  function fireworks(dt) {
+    if ((rocketT -= dt) < 0) { rocketT = rand(0.45, 1.1); rockets.push({ x: rand(0.08, 0.92), y: rand(0.08, 0.5), t: -0.5, r: rand(110, 210), n: Math.round(rand(12, 18)), c: ['#ffd24a', '#ff7fa3', '#8dffb0', '#7fd8ff', '#ffffff'][Math.floor(rand(0, 5))] }); }
+    for (const r of rockets) r.t += dt;
+    rockets = rockets.filter((r) => r.t < 1.2);
+  }
+  function drawFireworks() {
+    ctx.lineCap = 'round';
+    for (const r of rockets) {
+      const x = r.x * viewW, y = r.y * viewH; ctx.strokeStyle = ctx.fillStyle = r.c;
+      if (r.t < 0) { const yy = y - r.t * 2 * (viewH - y); ctx.globalAlpha = 0.8; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x, yy); ctx.lineTo(x, yy + 34); ctx.stroke(); continue; }
+      const k = 1 - Math.pow(1 - r.t / 1.2, 3); ctx.globalAlpha = Math.max(0, 1 - r.t / 1.2); ctx.lineWidth = 6;
+      for (let i = 0; i < r.n; i++) { const a = i / r.n * TAU, d = r.r * k, e = d * 0.72, fall = r.t * r.t * 40; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * e, y + Math.sin(a) * e + fall); ctx.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d + fall); ctx.stroke(); }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // The pursuer rises from the bottom of the screen: its eyes always show how far it is.
+  function monsterTop() { const far = viewH - 128, close = viewH * 0.68 + 40; return far + (close - far) * Math.pow(nearShown, 1.4) + (1 - risen) * 260; }
+  function drawMonster() {
+    if (risen < 0.01) return;
+    const cx = viewW / 2 + 20, s = 0.85;
+    let top = monsterTop(), open = 0.1 + nearShown * 0.55 + pulse * nearShown * 0.12, x = cx + Math.max(-160, Math.min(160, player.x - cx)) * nearShown;
+    if (deadBy === 'bite' && state !== 'play') {
+      const goal = player.y - camY - 215 * s, up = Math.min(1, deadT / 0.24), down = Math.max(0, Math.min(1, (deadT - 0.95) / 0.5));
+      top = biteTop + (goal - biteTop) * up * up; top += (viewH - 128 - top) * down * down; x += (player.x - x) * up * (1 - down);
+      open = bitten ? Math.max(0, Math.sin((deadT - 0.3) * 13) * 0.12 * (1 - down)) : 0.5 + up * 0.5;
+    }
+    const dx = player.x - x, dy = player.y - camY - top - 80, d = Math.hypot(dx, dy) || 1;
+    Art.monster(ctx, x, top + camY, s, clock, open, dx / d, dy / d, Math.max(0, Math.min(1, nearShown * 2 - 0.7)));
+  }
+  function drawDread() {
+    const k = Math.min(1, nearShown * nearShown * (0.9 + pulse * 0.25)); if (k < 0.02 || state === 'over') return;
+    const x = player.x, y = player.y - camY, g = ctx.createRadialGradient(x, y, viewH * (0.34 - k * 0.14), x, y, viewH * 0.85);
+    g.addColorStop(0, 'rgba(20,4,30,0)'); g.addColorStop(1, 'rgba(20,4,30,' + (0.92 * k).toFixed(3) + ')'); ctx.fillStyle = g; ctx.fillRect(0, 0, viewW, viewH);
+  }
+  // The bag and its button, bottom left.
+  function drawBag() {
+    const n = worth(), m = mult(), w = 226, h = 100, x = 20 + w / 2, y = viewH - 92, can = n > 0 && state === 'play';
+    ctx.globalAlpha = can ? 1 : 0.55; const b = button('', x, y, w, h, can ? '#8dffb0' : '#b9addf', can ? '#4fd07a' : '#8f83bd'); ctx.globalAlpha = 1;
+    if (can) ui.bank = { x: b.x - 12, y: b.y - 12, w: b.w + 24, h: b.h + 24 };
+    text(T.bank, x, y - 22, 28, INK, 'center', 0, w - 40);
+    font(38); const tw = ctx.measureText(String(n)).width; Art.fish(ctx, x - tw / 2 - 8, y + 18, 44, '#ff8a3c'); text(String(n), x - tw / 2 + 26, y + 19, 38, INK, 'left');
+    if (m > 1 || bagPop) { const r = 30 * (1 + bagPop * 0.5); ctx.beginPath(); ctx.arc(20 + w, y - h / 2, r, 0, TAU); ctx.fillStyle = m > 2 ? '#ff5d8f' : m > 1.5 ? '#ff8a3c' : '#ffd24a'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.stroke(); text('x' + m, 20 + w, y - h / 2 + 1, m === 1.5 ? 23 : 30, INK); }
+    if (!save.banks && n > 1 && near < 0.35 && state === 'play') {
+      font(28); const s = Math.min(WIDE, ctx.measureText(T.bagHint).width + 48);
+      roundRect(20, y - 134, s, 48, 24); ctx.fillStyle = 'rgba(28,19,64,0.85)'; ctx.fill(); text(T.bagHint, 44, y - 109, 28, '#8dffb0', 'left', 0, s - 48);
+    }
   }
 
   function drawWorld() {
     ctx.save();
     ctx.translate(shake ? rand(-shake, shake) : 0, -camY + (shake ? rand(-shake, shake) : 0));
-    for (const c of treats) if (!c.taken) { ctx.save(); ctx.translate(c.x, c.y + Math.sin(c.t * 2) * 7); ctx.rotate(Math.sin(c.t * 3) * 0.18); Art.fish(ctx, 0, 0, 50, '#ff8a3c'); ctx.restore(); }
+    for (const c of treats) if (!c.taken) { ctx.save(); ctx.translate(c.x, c.y + Math.sin(c.t * 2) * 7); ctx.rotate(Math.sin(c.t * 3) * 0.18); if (c.gift) Art.gift(ctx, 0, 0, 54); else Art.fish(ctx, 0, 0, 50, '#ff8a3c'); ctx.restore(); }
     const teaching = state === 'play' && !save.tut && player.attached;
     const nxt = planets[planets.indexOf(current) + 1];
     for (const p of planets) {
@@ -578,6 +738,7 @@
       Art.planet(ctx, p.kind, p.x + jx, p.y, p.r, p.angle);
       if (p.kind === 'cheese' && p.stood > 0.7 && !p.gone) Art.cracks(ctx, p.x + jx, p.y, p.r, p.angle, Math.min(1, (p.stood - 0.7) / (CHEESE_LIFE - 0.7)));
     }
+    drawMonster();
     if (player.attached && state === 'play') {
       const good = teaching && aimed(0.75);
       ctx.fillStyle = good ? '#8dffb0' : '#ffffff';
@@ -586,7 +747,7 @@
     }
     for (let i = 0; i < trail.length; i++) { ctx.globalAlpha = (i / trail.length) * 0.5; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(trail[i].x, trail[i].y, 15 * (i / trail.length), 0, TAU); ctx.fill(); }
     ctx.globalAlpha = 1;
-    if (state !== 'over') {
+    if (state !== 'over' && !bitten) {
       const lk = look();
       if (player.attached) drawCat(current.x + Math.cos(player.dir) * (current.r + 3), current.y + Math.sin(player.dir) * (current.r + 3), player.dir + Math.PI / 2, 0.86, lk, 'stand', squash);
       else {
@@ -594,7 +755,7 @@
         ctx.save(); ctx.translate(player.x, player.y); ctx.rotate(rot); ctx.translate(0, 40 * sz); ctx.scale(sz * 0.94, sz * 1.06); Art.cat(ctx, lk, state === 'dying' ? 'lost' : 'fly', clock, false); ctx.restore();
       }
     }
-    for (const q of particles) { ctx.globalAlpha = Math.max(0, q.life / q.max); ctx.fillStyle = q.color; ctx.beginPath(); ctx.arc(q.x, q.y, q.r * (0.4 + q.life), 0, TAU); ctx.fill(); }
+    for (const q of particles) { ctx.globalAlpha = Math.max(0, Math.min(1, q.life / q.max)); if (q.fish) { ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.r * q.life * 3); Art.fish(ctx, 0, 0, 44, '#ff8a3c'); ctx.restore(); continue; } ctx.fillStyle = q.color; ctx.beginPath(); ctx.arc(q.x, q.y, q.r * (0.4 + q.life), 0, TAU); ctx.fill(); }
     for (const u of popups) { ctx.globalAlpha = Math.min(1, 2 - u.t * 2.2); const sz = u.gold ? 46 : 42; font(sz); const half = Math.max(150, ctx.measureText(u.text).width / 2 + 12), px = Math.max(half, Math.min(viewW - half, u.x)); text(u.text, px, u.y - u.t * 70, sz, u.gold ? '#ffd24a' : '#ffffff', 'center', 10); }
     ctx.globalAlpha = 1;
     if (teaching && aimed(0.75)) { const s = 1 + Math.sin(clock * 14) * 0.12; Art.icon.hand(ctx, colX + COL_W - 130, camY + viewH * 0.82, 62 * s); text(T.tap, colX + COL_W - 130, camY + viewH * 0.82 - 90, 56, '#8dffb0', 'center', 12, 230); }
@@ -622,15 +783,17 @@
     ui = {};
     drawSky();
     const cx = viewW / 2, mid = viewH / 2;
+    if (state === 'menu' && fest.fire) drawFireworks();
+    if (state !== 'play' && state !== 'dying' && state !== 'over') drawLights();
     if (state === 'looks') { drawLooks(cx, mid); return; }
     if (state === 'gift') { drawGift(cx, mid); return; }
-    if (state !== 'menu') drawWorld();
+    if (state !== 'menu') { drawWorld(); drawDread(); }
     if (!CAPTURE) { ui.mute = roundBtn(viewW - 62, 62, 36); Art.icon.sound(ctx, viewW - 62, 62, 23, !(save.muted || hostMuted)); }
 
     if (state === 'play' || state === 'dying') {
       text(String(score), cx, 96, 104, '#ffffff', 'center', 16);
       if (dare && (!dareWon || dareRun)) dareTag(cx - ctx.measureText(String(score)).width / 2 - 24, 124);
-      fishCount(save.fish + runFish, 58, 62);
+      fishCount(save.fish, 58, 62); drawBag();
       const z = ZONES[zoneIdx], n = ZONES[zoneIdx + 1];
       if (n) {
         const w = 260, k = Math.min(1, (score - z.at) / (n.at - z.at)), y = 172;
@@ -638,7 +801,10 @@
         if (k > 0) { roundRect(cx - w / 2 + 4, y - 6, Math.max(12, (w - 8) * k), 12, 6); ctx.fillStyle = '#ffd24a'; ctx.fill(); }
         Art.planet(ctx, n.mix[0], cx + w / 2 + 14, y, 22, clock);
       }
-      if ((cheer || banner) > 0 && state === 'play') {
+      if (wake > 0 && !cheer && state === 'play') {
+        ctx.globalAlpha = Math.min(1, (2.6 - wake) * 4, wake * 3); const jig = Math.sin(clock * 40) * 1.5;
+        text(T.wake, cx + jig, viewH * 0.3, 52, '#f4ff7a', 'center', 14, WIDE); text(T.wakeSub, cx - jig, viewH * 0.3 + 62, 40, '#ffffff', 'center', 12, WIDE); ctx.globalAlpha = 1;
+      } else if ((cheer || banner) > 0 && state === 'play') {
         const left = cheer || banner, k = Math.min(1, (2.4 - left) * 5) * Math.min(1, left * 3);
         ctx.globalAlpha = k; text(cheer ? T.dareWon(dare) : T.zones[zoneIdx], cx, cheer ? Math.max(350, viewH * 0.3) : viewH * 0.3, cheer ? 76 : 66, cheer ? '#8dffb0' : '#ffd24a', 'center', 16, WIDE); ctx.globalAlpha = 1;
       }
@@ -651,6 +817,7 @@
       Art.planet(ctx, 'moon', cx, mid + 90, 128, clock * 0.25);
       drawCat(cx, mid - 34, Math.sin(clock * 1.4) * 0.05, 1.75, look(), 'stand', 0);
       journey(cx, mid + 278, save.zone);
+      if (fest.on) text(T.event, cx, mid + 527, 26, '#ffe9b0', 'center', 7, WIDE);
       if (dare && !dareWon) dareBanner(cx, mid + 200);
       if (save.best) text(T.best(save.best), cx, mid + 336, 36, '#ffffff', 'center', 8);
       const n = shareScore(), sx = n ? cx + 85 : cx + 158;   // a third button when there is a score to send
@@ -664,14 +831,15 @@
       ctx.fillStyle = 'rgba(28,19,64,0.62)'; ctx.fillRect(0, 0, viewW, viewH);
       if (!CAPTURE) { ui.mute = roundBtn(viewW - 62, 62, 36); Art.icon.sound(ctx, viewW - 62, 62, 23, !(save.muted || hostMuted)); }
       fishCount(save.fish, 58, 62);
-      const msg = dareRun ? T.dareWon(dare) : newBest ? T.newBest : newZone ? T.zones[save.zone] + '!' : T.lost;
+      const msg = dareRun ? T.dareWon(dare) : newBest ? T.newBest : newZone ? T.zones[save.zone] + '!' : deadBy ? T.eaten : T.lost;
       text(msg, cx, mid - 420, 64, dareRun ? '#8dffb0' : newBest || newZone ? '#ffd24a' : '#ff7fa3', 'center', 14, WIDE);
       text(String(score), cx, mid - 300, 160, '#ffffff', 'center', 22);
       const n = ZONES[save.zone + 1];
-      text(T.best(save.best) + (n ? '   ' + T.next(T.zones[save.zone + 1], n.at) : ''), cx, mid - 196, 30, '#ffd24a', 'center', 8, WIDE);
+      text(T.best(save.best) + (n ? '   ' + T.next(T.zones[save.zone + 1], n.at) : ''), cx, mid - (lostFish ? 216 : 196), 30, '#ffd24a', 'center', 8, WIDE);
+      if (lostFish) text(T.lostFish(lostFish), cx, mid - 173, 36, '#ff7fa3', 'center', 9, WIDE);
       missions(cx, mid - 128, 52);
       let by = mid + 92;
-      if (!continued && Platform.rewardedAvailable && score > 0) { ui.cont = button(T.adGo, cx, by, 540, 96, '#8dffb0', '#4fd07a', 'ad'); by += 124; }
+      if (!continued && Platform.rewardedAvailable && score > 0) { ui.cont = button(lostFish ? T.adSave(lostFish) : T.adGo, cx, by, 540, 96, '#8dffb0', '#4fd07a', 'ad'); by += 124; }
       else if (continued && !bonusUsed && Platform.rewardedAvailable) { ui.bonus = button(T.adBonus(BONUS), cx, by, 540, 96, '#8dffb0', '#4fd07a', 'ad'); by += 124; }
       ui.retry = button(T.again, cx, by, 540, 96, '#7fd8ff', '#3fa9d6'); by += 124;
       const back = dareRun && shareScore() > 0, wide = back || !shareScore();
@@ -695,17 +863,21 @@
     fishCount(save.fish, 58, 62);
     ui.close = roundBtn(viewW - 62, 62, 36); Art.icon.close(ctx, viewW - 62, 62, 24);
     ui.cards = [];
-    LOOKS.forEach((l, i) => {
-      const w = 212, h = 400, x = cx + ((i % 3) - 1) * 230, y = mid - 180 + Math.floor(i / 3) * 430;
+    const list = LOOKS.filter((l) => !l.key || fest.on || save.owned.includes(l.id)), cols = list.length > 6 ? 4 : 3;
+    list.forEach((l, i) => {
+      const w = cols > 3 ? 164 : 212, h = 400, x = cx + (i % cols - (cols - 1) / 2) * (cols > 3 ? 178 : 230), y = mid - 180 + Math.floor(i / cols) * 430;
       const own = save.owned.includes(l.id), on = save.look === l.id, can = own || save.fish >= l.cost;
-      roundRect(x - w / 2, y - h / 2, w, h, 34); ctx.fillStyle = on ? '#8dffb0' : own ? '#efe9ff' : '#b9addf'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.stroke();
-      drawCat(x, y + 78, 0, 2, l, 'stand', 0);
-      text(T.looks[l.id], x, y + 118, 32, INK, 'center', 0, w - 28);
+      roundRect(x - w / 2, y - h / 2, w, h, 34); ctx.fillStyle = on ? '#8dffb0' : own ? '#efe9ff' : l.key ? '#ffd9c2' : '#b9addf'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.stroke();
+      drawCat(x, y + 78, 0, cols > 3 ? 1.75 : 2, l, 'stand', 0);
+      text(T.looks[l.id], x, y + 118, 32, INK, 'center', 0, w - 20);
       if (on) text(T.on, x, y + 162, 32, '#1f7a45', 'center', 0, w - 28);
       else if (own) text(T.wear, x, y + 162, 32, '#5a3fa8', 'center', 0, w - 28);
+      else if (l.key) { if (l.key === 'gifts') Art.gift(ctx, x - 50, y + 160, 40); else Art.planet(ctx, 'moon', x - 52, y + 162, 15, clock); text(Math.min(l.goal, save.ev[l.key]) + '/' + l.goal, x - 24, y + 163, 28, '#8a2f5a', 'left', 0, w / 2 + 12); }
       else { Art.fish(ctx, x - 32, y + 162, 40, '#ff8a3c'); text(String(l.cost), x + 0, y + 163, 34, can ? '#1f7a45' : '#8a2f5a', 'left'); }
       ui.cards.push({ x: x - w / 2, y: y - h / 2, w, h, l });
     });
+    // How to earn the winter suits.
+    list.filter((l) => l.key && !save.owned.includes(l.id)).forEach((l, i) => text(T.looks[l.id] + ': ' + T[l.key](l.goal), cx, mid + 482 + i * 38, 28, '#ffe9b0', 'center', 8, WIDE));
   }
 
   // ---------- input ----------
@@ -723,12 +895,12 @@
     if (busy || state === 'loading' || hostPaused) return;
     const x = px / scale, y = py / scale;
     if (hit(ui.mute, x, y)) { save.muted = !save.muted; persist(); syncAudio(); return; }
-    if (state === 'play') { jump(); return; }
+    if (state === 'play') { if (player.attached && hit(ui.bank, x, y)) bank(); else jump(); return; }
     if (state === 'looks') {
       if (hit(ui.close, x, y)) { play('tap'); state = looksFrom; return; }
       const c = (ui.cards || []).find((k) => hit(k, x, y)); if (!c) return;
       if (save.owned.includes(c.l.id)) { save.look = c.l.id; play('tap'); persist(); }
-      else if (save.fish >= c.l.cost) { save.fish -= c.l.cost; save.owned.push(c.l.id); save.look = c.l.id; play('buy'); play('zone', 1.2, 0.4); persist(); }
+      else if (!c.l.key && save.fish >= c.l.cost) { save.fish -= c.l.cost; save.owned.push(c.l.id); save.look = c.l.id; play('buy'); play('zone', 1.2, 0.4); persist(); }
       else play('tap', 0.7);
       return;
     }
@@ -751,6 +923,7 @@
   canvas.addEventListener('pointerup', unlock);
   window.addEventListener('contextmenu', (e) => e.preventDefault());
   window.addEventListener('keydown', (e) => {
+    if (e.code === 'ArrowDown' && state === 'play' && !hostPaused) { e.preventDefault(); if (!e.repeat) bank(); return; }
     if (e.code !== 'Space' && e.code !== 'Enter' && e.code !== 'ArrowUp') return;
     e.preventDefault(); if (e.repeat) return;
     if (state === 'over') { unlock(); if (!hostPaused) retry(); } else if (state === 'gift') { unlock(); if (!hostPaused && !busy) takeGift(1); } else if (state !== 'looks') onTap(-1000, -1000);
@@ -772,8 +945,9 @@
   }
 
   if (/[?&]debug\b/.test(location.search)) {
-    window.__oj = { s: () => ({ state, score, player, current, planets, save, zoneIdx, made, ui, scale, continued, audio: actx && actx.state, sounds: Object.keys(buffers), musicOn, slow }),
+    window.__oj = { s: () => ({ state, score, player, current, planets, save, zoneIdx, made, ui, scale, continued, near, awake, deadBy, bag, worth: worth(), mult: mult(), lostFish, caught, hops, fest, toasts, audio: actx && actx.state, sounds: Object.keys(buffers), musicOn, slow }),
       dare: () => ({ dare, dareWon, dareRun, pays: darePays() }), land: (n) => { score = n; player.from = current; land(planets[planets.indexOf(current) + 1]); },
+      bank, near: (n) => { near = n; }, treat: (gift) => { treats.push({ x: player.x, y: player.y, t: 0, taken: false, gift }); }, addBag: (n) => { bag += n; }, festive,
       tap: () => onTap(-1000, -1000), at: (r) => onTap((r.x + r.w / 2) * scale, (r.y + r.h / 2) * scale), step: (dt) => update(dt), draw, aimed,
       set: (o) => Object.assign(save, o), mission, takeGift, today, retry, score: (n) => { score = n; made = Math.max(made, n); }, show: (s) => { state = s; }, cont: continueRun };
   }
