@@ -6,8 +6,9 @@
   const TAU = Math.PI * 2;
 
   function sprite(w, h, paint) {
-    const c = document.createElement('canvas'); c.width = w; c.height = h;
-    paint(c.getContext('2d')); return c;
+    const k = window.ART_SCALE || 1;   // the store covers ask for sharper sprites
+    const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = w * k; c.height = h * k;
+    g.scale(k, k); paint(g); return c;
   }
   function circle(g, x, y, r) { g.beginPath(); g.arc(x, y, r, 0, TAU); }
   // small repeatable random, so a planet always looks the same
@@ -160,14 +161,20 @@
     g.fillStyle = suit; g.fill(); g.stroke();
     g.fillStyle = trim; g.beginPath(); g.rect(-7, -27, 14, 9); g.fill(); g.lineWidth = 3; g.stroke(); g.lineWidth = 4;
     // arms
-    if (fly) { limb(-13, -32, -24, -44, -20, -62, 8, suit); limb(13, -32, 24, -44, 20, -62, 8, suit); }
+    if (fly) { limb(-13, -31, -28, -30, -37, -46, 8, suit); limb(13, -31, 28, -30, 37, -46, 8, suit); }
     else if (lost) { const w = Math.sin(t * 22) * 8; limb(-13, -31, -28, -34, -32, -46 + w, 8, suit); limb(13, -31, 28, -34, 32, -46 - w, 8, suit); }
     else { limb(-13, -31, -23, -26, -21, -17, 8, suit); limb(13, -31, 23, -26, 21, -17, 8, suit); }
     // head
     g.save(); g.translate(0, -58);
+    // helmet: glass bubble with ear points
+    const glass = () => {
+      g.beginPath(); g.arc(0, 1, 27, 0.75, 2.39); g.lineTo(-26, -10); g.quadraticCurveTo(-28, -37, -20, -37); g.quadraticCurveTo(-13, -36, -7, -26);
+      g.quadraticCurveTo(0, -27.5, 7, -26); g.quadraticCurveTo(13, -36, 20, -37); g.quadraticCurveTo(28, -37, 26, -10); g.closePath();
+    };
+    glass(); g.fillStyle = '#a9dcf5'; g.fill();
     g.fillStyle = fur;
-    [-1, 1].forEach((s) => { g.beginPath(); g.moveTo(s * 18, -6); g.lineTo(s * 17, -26); g.lineTo(s * 4, -17); g.closePath(); g.fill(); g.stroke();
-      g.beginPath(); g.moveTo(s * 14.5, -12); g.lineTo(s * 14, -20); g.lineTo(s * 8, -15.5); g.closePath(); g.fillStyle = '#ff9dbb'; g.fill(); g.fillStyle = fur; });
+    [-1, 1].forEach((s) => { g.beginPath(); g.moveTo(s * 20, -5); g.lineTo(s * 18, -27); g.lineTo(s * 3, -16); g.closePath(); g.fill(); g.stroke();
+      g.beginPath(); g.moveTo(s * 15.5, -14); g.lineTo(s * 15.3, -20.5); g.lineTo(s * 10.5, -16.5); g.closePath(); g.fillStyle = '#ff9dbb'; g.fill(); g.fillStyle = fur; });
     g.beginPath(); g.ellipse(0, 0, 21, 18, 0, 0, TAU); g.fill(); g.stroke();
     g.fillStyle = look.face; g.beginPath(); g.ellipse(0, 7, 11, 8, 0, 0, TAU); g.fill();
     g.fillStyle = INK; g.lineWidth = 3;
@@ -178,10 +185,7 @@
     g.lineWidth = 2.4; g.beginPath();
     if (fly) { g.ellipse(0, 10, 3.6, 4, 0, 0, TAU); g.fillStyle = '#7a2348'; g.fill(); g.stroke(); }
     else { g.moveTo(-5, 8.5); g.quadraticCurveTo(-2.5, 11, 0, 7.5); g.quadraticCurveTo(2.5, 11, 5, 8.5); g.stroke(); }
-    // helmet: glass bubble with ear points
-    g.beginPath(); g.arc(0, 1, 27, 0.75, 2.39); g.lineTo(-24, -12); g.quadraticCurveTo(-26, -34, -19, -34); g.quadraticCurveTo(-12, -33, -7, -26);
-    g.quadraticCurveTo(0, -27.5, 7, -26); g.quadraticCurveTo(12, -33, 19, -34); g.quadraticCurveTo(26, -34, 24, -12); g.closePath();
-    g.fillStyle = 'rgba(190,240,255,0.20)'; g.fill(); g.lineWidth = 4; g.stroke();
+    glass(); g.lineWidth = 4; g.strokeStyle = INK; g.stroke();
     g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = 3.4; g.beginPath(); g.arc(0, 1, 21.5, 3.35, 3.95); g.stroke();
     g.restore();
     // collar
