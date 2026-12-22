@@ -235,7 +235,7 @@
   function sendDare(n) { Platform.share(T.share(n), n); }
 
   // ---------- the bag: fish of this run, at risk until they are banked ----------
-  const MULT = [[18, 3], [10, 2], [5, 1.5], [0, 1]];   // jumps since the bag was last banked
+  const MULT = [[18, 2.5], [8, 1.5], [0, 1]];   // jumps since the bag was last banked
   let bag = 0, bagHops = 0, lostFish = 0, bagPop = 0;
   function mult() { return MULT.find((m) => bagHops >= m[0])[1]; }
   function worth() { return Math.floor(bag * mult()); }
