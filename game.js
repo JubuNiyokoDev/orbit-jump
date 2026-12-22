@@ -13,9 +13,11 @@
 
   let dpr = 1, scale = 1, viewW = COL_W, viewH = MIN_H, colX = 0;
 
+  const QS = new URLSearchParams(location.search);
+  const FIXED_W = +QS.get('w') || 0, FIXED_H = +QS.get('h') || 0;   // capture mode only
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const cw = window.innerWidth, ch = window.innerHeight;
+    dpr = FIXED_W ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+    const cw = FIXED_W || window.innerWidth, ch = FIXED_H || window.innerHeight;
     canvas.width = Math.round(cw * dpr);
     canvas.height = Math.round(ch * dpr);
     scale = Math.min(cw / COL_W, ch / MIN_H);
@@ -346,7 +348,7 @@
     // HUD
     const cx = viewW / 2;
     ui.mute = { x: viewW - 96, y: 24, w: 72, h: 72 };
-    ctx.globalAlpha = 0.85;
+    ctx.globalAlpha = QS.has('capture') ? 0 : 0.85;
     text(muted ? '🔇' : '🔊', viewW - 60, 60, 40, '#ffffff');
     ctx.globalAlpha = 1;
 
@@ -417,6 +419,34 @@
   if (/[?&]debug\b/.test(location.search)) {
     window.__oj = { s: () => ({ state, score, player, current, planets }), tap: () => onTap(-1000, -1000),
       step: (dt) => update(dt) };
+  }
+
+  // Capture mode (dev only): an auto-player records frames for the store preview video.
+  const cap = new URLSearchParams(location.search);
+  if (cap.has('capture')) {
+    const frames = +cap.get('frames') || 540, fps = 30;
+    muted = true;
+    reset();
+    startRun();
+    (async () => {
+      for (let i = 0; i < frames; i++) {
+        if (player.attached && state === 'play') {
+          const idx = planets.indexOf(current), nx = planets[idx + 1];
+          if (nx) {
+            const want = Math.atan2(nx.y - player.y, nx.x - player.x);
+            const diff = ((player.dir - want + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+            const tol = Math.asin(Math.min(1, (nx.r + PLAYER_R) / Math.hypot(nx.x - player.x, nx.y - player.y))) * 0.8;
+            if (Math.abs(diff) < tol) jump();
+          }
+        }
+        update(1 / fps);
+        draw(i * 1000 / fps);
+        const blob = await new Promise((r) => canvas.toBlob(r, 'image/png'));
+        await fetch('/frame/' + String(i).padStart(4, '0'), { method: 'POST', body: blob });
+      }
+      await fetch('/done', { method: 'POST', body: 'ok' });
+    })();
+    return;
   }
 
   reset();
