@@ -173,7 +173,8 @@
 
   // ---------- save (through the host adapter only) ----------
   let save = { best: 0, fish: 0, muted: false, look: 'rookie', owned: ['rookie'], zone: 0, runs: 0, tut: false, day: 0, streak: 0, m: null, dares: [], dareDay: 0, banks: 0, wakes: 0, ev: null };
-  function persist() { Platform.save(save); }
+  let canSave = true;   // false when the save could not be read: never overwrite a progress we did not see
+  function persist() { if (canSave) Platform.save(save); }
   function look() { return LOOKS.find((l) => l.id === save.look) || LOOKS[0]; }
 
   // ---------- missions: three at a time, a new set when all three are done ----------
@@ -973,8 +974,11 @@
   }
 
   // ---------- start: host first, then save, then sounds, then the game ----------
-  Platform.init()
-    .then(() => Platform.load())
+  // Every step has a time limit: a host or a sound that never answers must not freeze the game.
+  const within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms))]);
+  within(Platform.init(), 8000).catch(() => {})
+    .then(() => within(Platform.load(), 6000))
+    .catch((e) => { canSave = e instanceof SyntaxError; return null; })   // a corrupt save may be replaced
     .then((d) => {
       if (d && typeof d === 'object') save = Object.assign(save, d);
       if (!save.m || !Array.isArray(save.m.list) || save.m.list.length !== 3) newSet(0);
@@ -983,8 +987,9 @@
       pickLanguage();
       if (Platform.shareAvailable && Platform.challenge) dare = Platform.challenge();
       initAudio(); syncAudio();
-      let n = 0; Platform.progress(10);
-      return Promise.all(SFX.map((s) => loadSound(s).then(() => Platform.progress(10 + Math.round(++n / SFX.length * 90)))));
+      let n = 0, open = true; Platform.progress(10);
+      return within(Promise.all(SFX.map((s) => loadSound(s).then(() => { if (open) Platform.progress(10 + Math.round(++n / SFX.length * 90)); }))), 5000)
+        .catch(() => { open = false; Platform.progress(100); });   // late sounds join when they arrive
     })
     .then(() => {
       resize(); reset(); state = giftDue() ? 'gift' : 'menu'; last = performance.now();

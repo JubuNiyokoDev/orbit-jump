@@ -163,7 +163,7 @@
     P.load = () => b.storage.get(['save']).then((d) => {
       const v = d && d[0];
       return typeof v === 'string' ? JSON.parse(v) : (v || null);
-    }).catch(() => null);
+    });   // a failed read is reported, so the game does not overwrite the save
     P.save = (data) => { b.storage.set(['save'], [JSON.stringify(data)]).catch(() => {}); };
     P.progress = (percent) => { try { b.setGameLoadingProgress(percent); } catch (e) {} };
     P.loadingStop = () => send('game_ready');
