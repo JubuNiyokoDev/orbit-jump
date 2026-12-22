@@ -14,6 +14,8 @@
     gameplayStop() {},
     happytime() {},
     rewarded() { return Promise.resolve(false); },
+    interstitial: null, // () => Promise, set only on hosts that show an ad between runs
+    onPause: null, onAudio: null, // set by the game: host asks to pause / mute
     haptic(kind) {},
     shareAvailable: !!navigator.share,
     share(text) {
@@ -89,6 +91,45 @@
         });
       } catch (e) { resolve(false); }
     });
+  }
+
+  // Playgama Bridge v2: one build for Playgama and its partner portals.
+  // Only the portal zip loads the Bridge script (see tools/build_portals.sh).
+  if (window.bridge && window.PORTAL_BUILD === 'playgama') {
+    const b = window.bridge;
+    const send = (m) => { try { b.platform.sendMessage(m); } catch (e) {} };
+    P.name = 'playgama';
+    P.shareAvailable = false; // portals do not allow links that leave their site
+    P.init = () => b.initialize().then(() => {
+      const ads = b.advertisement, EV = b.EVENT_NAME;
+      b.platform.on(EV.PAUSE_STATE_CHANGED, (isPaused) => { if (P.onPause) P.onPause(isPaused); });
+      b.platform.on(EV.AUDIO_STATE_CHANGED, (isEnabled) => { if (P.onAudio) P.onAudio(isEnabled); });
+      if (P.onAudio && b.platform.isAudioEnabled === false) P.onAudio(false);
+
+      // Runs an ad and resolves with true only if the reward was granted.
+      const run = (event, show, stateOf) => new Promise((resolve) => {
+        let granted = false, finished = false;
+        const done = () => { if (!finished) { finished = true; ads.off(event, onState); resolve(granted); } };
+        const onState = (s) => {
+          if (s === 'rewarded') granted = true;
+          else if (s === 'closed' || s === 'failed') done();
+        };
+        ads.on(event, onState);
+        try { show(); } catch (e) { return done(); }
+        // If the host never starts the ad, do not leave the player stuck.
+        setTimeout(() => { const s = stateOf(); if (s !== 'loading' && s !== 'opened' && s !== 'rewarded') done(); }, 1500);
+      });
+      if (ads.isRewardedSupported) {
+        P.rewardedAvailable = true;
+        P.rewarded = () => run(EV.REWARDED_STATE_CHANGED, () => ads.showRewarded('continue'), () => ads.rewardedState);
+      }
+      if (ads.isInterstitialSupported) {
+        P.interstitial = () => run(EV.INTERSTITIAL_STATE_CHANGED, () => ads.showInterstitial('retry'), () => ads.interstitialState);
+      }
+    }).catch(() => {});
+    P.loadingStop = () => send('game_ready');
+    P.gameplayStart = () => send('gameplay_started');
+    P.gameplayStop = () => send('gameplay_stopped');
   }
 
   window.Platform = P;

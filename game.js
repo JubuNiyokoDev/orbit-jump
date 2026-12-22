@@ -36,6 +36,7 @@
   let best = store.get('best', 0);
   let coinsBank = store.get('coins', 0);
   let muted = store.get('muted', false);
+  let hostMuted = false; // the portal asks for silence (e.g. during an ad)
 
   // ---------- sound (synthesised, no files) ----------
   let actx = null;
@@ -45,7 +46,7 @@
     return actx;
   }
   function tone(freq, dur, type, vol, slide) {
-    if (muted) return;
+    if (muted || hostMuted) return;
     const a = audio(); if (!a) return;
     const t = a.currentTime;
     const o = a.createOscillator(), g = a.createGain();
@@ -386,6 +387,12 @@
   // ---------- input ----------
   function hit(r, x, y) { return r && x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h; }
   let busy = false;
+  function retry() {
+    if (busy) return;
+    if (!Platform.interstitial) { startRun(); return; }
+    busy = true;
+    Platform.interstitial().then(() => { busy = false; startRun(); });
+  }
   function onTap(clientX, clientY) {
     audio();
     const x = clientX / scale, y = clientY / scale;
@@ -398,7 +405,7 @@
         Platform.rewarded().then((ok) => { busy = false; if (ok) continueRun(); });
         return;
       }
-      if (hit(ui.retry, x, y)) { startRun(); return; }
+      if (hit(ui.retry, x, y)) { retry(); return; }
       if (hit(ui.share, x, y)) Platform.share('I scored ' + score + ' in Orbit Jump 🪐 Can you beat me?');
     }
   }
@@ -406,17 +413,20 @@
   window.addEventListener('keydown', (e) => {
     if (e.code === 'Space' || e.code === 'Enter' || e.code === 'ArrowUp') {
       e.preventDefault();
-      if (state === 'over') startRun(); else onTap(-1000, -1000);
+      if (e.repeat) return;
+      if (state === 'over') retry(); else onTap(-1000, -1000);
     }
   });
 
   // ---------- loop ----------
-  let last = performance.now(), paused = false;
+  let last = performance.now(), paused = false, hostPaused = false;
   document.addEventListener('visibilitychange', () => { paused = document.hidden; last = performance.now(); });
+  Platform.onPause = (v) => { hostPaused = v; last = performance.now(); };
+  Platform.onAudio = (on) => { hostMuted = !on; };
   function frame(now) {
     const dt = Math.min(0.033, (now - last) / 1000);
     last = now;
-    if (!paused) { update(dt); draw(now); }
+    if (!paused && !hostPaused) { update(dt); draw(now); }
     requestAnimationFrame(frame);
   }
 
