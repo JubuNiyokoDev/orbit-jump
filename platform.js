@@ -2,8 +2,8 @@
 // The game only talks to window.Platform, never to a host SDK directly.
 (function () {
   // AdsGram rewarded block id, from partner.adsgram.ai (public, not a secret). Empty = no ads yet.
-  const ADSGRAM_BLOCK_ID = '';
-  const BOT_LINK = 'https://t.me/OrbitJumpPlayBot?startapp';
+  const ADSGRAM_BLOCK_ID = '67142';
+  const BOT_LINK = 'https://t.me/OrbitJumpPlayBot/play';
 
   const P = {
     name: 'web',
