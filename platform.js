@@ -130,6 +130,7 @@
   if (window.bridge && window.PORTAL_BUILD === 'playgama') {
     const b = window.bridge;
     const send = (m) => { try { b.platform.sendMessage(m); } catch (e) {} };
+    P.languages = () => [b.platform.language];
     P.name = 'playgama';
     P.shareAvailable = false; // portals do not allow links that leave their site
     P.init = () => b.initialize().then(() => {
