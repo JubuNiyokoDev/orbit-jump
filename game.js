@@ -54,9 +54,55 @@
   }
 
   // ---------- save (through the host adapter only) ----------
-  let save = { best: 0, fish: 0, muted: false, look: 'rookie', owned: ['rookie'], zone: 0, runs: 0, tut: false };
+  let save = { best: 0, fish: 0, muted: false, look: 'rookie', owned: ['rookie'], zone: 0, runs: 0, tut: false, day: 0, streak: 0, m: null };
   function persist() { Platform.save(save); }
   function look() { return LOOKS.find((l) => l.id === save.look) || LOOKS[0]; }
+
+  // ---------- missions: three at a time, a new set when all three are done ----------
+  const SETS = [['runs', 'fish', 'score'], ['land', 'leap', 'fish'], ['score', 'row', 'land'], ['runs', 'leap', 'score'], ['fish', 'land', 'row'], ['leap', 'score', 'runs']];
+  const GOALS = { runs: [3, 4, 5, 6, 8], fish: [2, 4, 6, 8, 10, 13, 16], score: [8, 15, 25, 35, 50, 65, 80, 100, 120], land: [4, 6, 8, 10, 12, 15], leap: [2, 4, 6, 9, 12, 16], row: [2, 2, 3, 3, 4] };
+  const KINDS = ['cookie', 'cookie', 'yarn', 'cheese', 'bowl', 'donut'];
+  const KIND_NAME = { cookie: 'COOKIES', yarn: 'YARN BALLS', cheese: 'CHEESE MOONS', bowl: 'FISHBOWLS', donut: 'DONUTS' };
+  function newSet(n) {
+    const list = SETS[n % SETS.length].map((type) => {
+      let lvl = 0; for (let i = 0; i < n; i++) if (SETS[i % SETS.length].includes(type)) lvl++;
+      const g = GOALS[type], q = { type, goal: g[Math.min(lvl, g.length - 1)], got: 0, done: false };
+      if (type === 'land') q.kind = KINDS[Math.min(save.zone, lvl + 1)];
+      return q;
+    });
+    save.m = { n, pay: 5 + Math.min(n, 10), list };
+  }
+  function missionText(q) {
+    return q.type === 'runs' ? 'PLAY ' + q.goal + ' RUNS' : q.type === 'fish' ? 'CATCH ' + q.goal + ' FISH IN ONE RUN'
+      : q.type === 'score' ? 'SCORE ' + q.goal + ' IN ONE RUN' : q.type === 'land' ? 'LAND ON ' + q.goal + ' ' + KIND_NAME[q.kind]
+        : q.type === 'leap' ? 'DO ' + q.goal + ' SUPER LEAPS' : q.goal + ' SUPER LEAPS IN A ROW';
+  }
+  const toasts = [];
+  // best: the value of this run counts, not the sum over all runs
+  function mission(type, value, best, kind) {
+    const m = save.m; if (!m) return;
+    for (const q of m.list) {
+      if (q.done || q.type !== type || (q.kind && q.kind !== kind)) continue;
+      q.got = Math.min(q.goal, best ? Math.max(q.got, value) : q.got + value);
+      if (q.got < q.goal) continue;
+      q.done = true; save.fish += m.pay; toasts.push({ a: 'MISSION DONE', b: m.pay, t: 0 }); play('buy', 1, 0.6);
+      if (m.list.every((o) => o.done)) { save.fish += m.pay * 2; toasts.push({ a: 'ALL 3 DONE', b: m.pay * 2, t: 0 }); }
+      persist();
+    }
+  }
+
+  // ---------- daily gift ----------
+  const GIFTS = [5, 8, 10, 12, 15, 20, 40];
+  function today() { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000); }
+  function giftDue() { return save.runs > 0 && today() > save.day; }
+  function giftStreak() { return today() === save.day + 1 ? save.streak : 0; }   // a missed day starts again
+  function takeGift(times) {
+    const i = giftStreak() % 7;
+    save.fish += GIFTS[i] * times; save.streak = i + 1; save.day = today(); persist();
+    play('buy'); play('zone', 1.2, 0.4);
+    if (giftNext === 'run') retry(); else state = 'menu';
+  }
+  let giftNext = 'menu';
 
   // ---------- sound: real files, played through Web Audio ----------
   let actx = null, master = null, musicGain = null, musicOn = false, hostMuted = false, hidden = false;
@@ -104,7 +150,7 @@
   let state = 'loading';       // loading | menu | looks | play | dying | over
   let planets = [], treats = [], particles = [], trail = [], popups = [];
   let player, current, camY = 0, score = 0, runFish = 0, flightT, shake, deadT, continued, topY, made, clock = 0;
-  let zoneIdx = 0, zoneBlend = 1, banner = 0, newBest = false, newZone = false, squash = 0, combo = 0, slow = 1;
+  let zoneIdx = 0, zoneBlend = 1, banner = 0, newBest = false, newZone = false, squash = 0, combo = 0, slow = 1, caught = 0, bonusUsed = false, brief = 0;
 
   function rand(a, b) { return a + Math.random() * (b - a); }
   function zoneOf(n) { let z = 0; while (z + 1 < ZONES.length && n >= ZONES[z + 1].at) z++; return z; }
@@ -132,7 +178,7 @@
 
   function reset() {
     planets = []; treats = []; particles = []; trail = []; popups = [];
-    score = 0; runFish = 0; flightT = 0; shake = 0; deadT = 0; continued = false; made = 1; combo = 0;
+    score = 0; runFish = 0; flightT = 0; shake = 0; deadT = 0; continued = false; made = 1; combo = 0; caught = 0; bonusUsed = false; brief = 0;
     zoneIdx = 0; zoneBlend = 1; banner = 0; newBest = false; newZone = false; squash = 0;
     const first = makePlanet(0, 0);
     first.x = first.baseX = colX + COL_W / 2; first.r = first.r0 = 88; first.moveAmp = 0; first.speed = 1.2;
@@ -181,10 +227,14 @@
     play('lose', 1, 0.6); Platform.haptic('die'); Platform.gameplayStop();
     newBest = score > save.best; if (newBest) save.best = score;
     save.fish += runFish; runFish = 0;
+    if (!continued) mission('runs', 1);
     save.runs++; persist();
   }
 
-  function startRun() { reset(); state = 'play'; Platform.gameplayStart(); }
+  function startRun() {
+    if (!save.m || save.m.list.every((q) => q.done)) newSet(save.m ? save.m.n + 1 : 0);
+    reset(); brief = save.tut ? 3.6 : 0; state = 'play'; Platform.gameplayStart();
+  }
 
   function continueRun() {
     // Back on the last planet, made safe again.
@@ -207,6 +257,8 @@
       const gained = steps > 1 ? steps * 2 : 1;   // skipping a planet pays double
       score += gained;
       popups.push({ x: player.x, y: player.y - 50, text: steps > 1 ? '+' + gained + ' SUPER LEAP' : '+1', t: 0, gold: steps > 1 });
+      mission('score', score, true); mission('land', 1, false, p.kind);
+      if (steps > 1) { mission('leap', 1); mission('row', combo, true); }
     }
     burst(player.x, player.y, BURST[p.kind], 14, 320);
     play('land', 0.85 + Math.min(score, 60) * 0.008, 0.5); Platform.haptic('land');
@@ -248,7 +300,7 @@
         trail.push({ x: player.x, y: player.y }); if (trail.length > 12) trail.shift();
         for (const c of treats) {
           if (!c.taken && Math.hypot(c.x - player.x, c.y - player.y) < 46) {
-            c.taken = true; runFish++; play('fish', rand(0.95, 1.15), 0.4); Platform.haptic('coin'); burst(c.x, c.y, '#ffb35c', 9, 260);
+            c.taken = true; runFish++; caught++; mission('fish', caught, true); play('fish', rand(0.95, 1.15), 0.4); Platform.haptic('coin'); burst(c.x, c.y, '#ffb35c', 9, 260);
           }
         }
         for (const p of planets) {
@@ -268,7 +320,8 @@
 
     camY += (current.y - viewH * 0.68 - camY) * Math.min(1, dt * 4);
     shake = Math.max(0, shake - dt * 40); squash = Math.max(0, squash - dt * 5);
-    zoneBlend = Math.min(1, zoneBlend + real * 0.8); banner = Math.max(0, banner - real);
+    zoneBlend = Math.min(1, zoneBlend + real * 0.8); banner = Math.max(0, banner - real); brief = Math.max(0, brief - real);
+    if (toasts.length && (toasts[0].t += real) > 1.7) toasts.shift();
     for (const q of particles) { q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 0.96; q.vy *= 0.96; q.life -= dt; }
     particles = particles.filter((q) => q.life > 0);
     for (const u of popups) u.t += dt;
@@ -343,6 +396,35 @@
     });
   }
 
+  function missions(cx, y, step) {
+    save.m.list.forEach((q, i) => {
+      const w = 600, x = cx - w / 2, yy = y + i * step;
+      roundRect(x, yy - 21, w, 42, 21); ctx.fillStyle = 'rgba(28,19,64,0.78)'; ctx.fill();
+      const k = q.got / q.goal; if (k > 0) { roundRect(x, yy - 21, Math.max(42, w * k), 42, 21); ctx.fillStyle = q.done ? '#2f9e5f' : '#5a3fa8'; ctx.fill(); }
+      text(missionText(q), x + 24, yy + 1, 26, '#ffffff', 'left');
+      if (q.done) text('DONE', x + w - 22, yy + 1, 26, '#d8ffe4', 'right');
+      else { text(q.got + '/' + q.goal, x + w - 92, yy + 1, 26, '#ffd24a', 'right'); Art.fish(ctx, x + w - 64, yy, 30, '#ff8a3c'); text(String(save.m.pay), x + w - 18, yy + 1, 24, '#ffffff', 'right'); }
+    });
+  }
+
+  function drawGift(cx, mid) {
+    const now = giftStreak() % 7;
+    text('DAILY GIFT', cx, mid - 420, 76, '#ffd24a', 'center', 16);
+    text('COME BACK EVERY DAY FOR MORE FISH', cx, mid - 340, 30, '#ffffff', 'center', 8);
+    GIFTS.forEach((n, i) => {
+      const big = i === 6, w = big ? 620 : 192, h = big ? 150 : 170, x = big ? cx : cx + ((i % 3) - 1) * 214, y = big ? mid + 170 : mid - 200 + Math.floor(i / 3) * 194;
+      const on = i === now, past = i < now;
+      roundRect(x - w / 2, y - h / 2, w, h, 30); ctx.fillStyle = on ? '#8dffb0' : past ? '#8f83bd' : '#efe9ff'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.stroke();
+      text('DAY ' + (i + 1), big ? x - 190 : x, big ? y : y - 50, big ? 40 : 28, INK);
+      const s = on ? 1 + Math.sin(clock * 5) * 0.06 : 1;
+      Art.fish(ctx, x - (big ? 10 : 34), y + (big ? 0 : 18), (big ? 76 : 56) * s, '#ff8a3c');
+      text(past ? 'OK' : '+' + n, x + (big ? 70 : 6), y + (big ? 2 : 20), big ? 60 : 40, INK, 'left');
+    });
+    let by = mid + 325;
+    if (Platform.rewardedAvailable) { ui.gift2 = button('WATCH AD: ' + GIFTS[now] * 2 + ' FISH', cx, by, 540, 96, '#ffd24a', '#e8a72c', 'ad'); by += 124; }
+    ui.gift = button('TAKE ' + GIFTS[now] + ' FISH', cx, by, 540, 96, '#8dffb0', '#4fd07a');
+  }
+
   function drawSky() {
     const a = ZONES[Math.max(0, zoneIdx - 1)], b = ZONES[zoneIdx], t = zoneIdx ? zoneBlend : 1;
     const bg = ctx.createLinearGradient(0, 0, 0, viewH);
@@ -409,6 +491,7 @@
     drawSky();
     const cx = viewW / 2, mid = viewH / 2;
     if (state === 'looks') { drawLooks(cx, mid); return; }
+    if (state === 'gift') { drawGift(cx, mid); return; }
     if (state !== 'menu') drawWorld();
     if (!CAPTURE) { ui.mute = roundBtn(viewW - 62, 62, 36); Art.icon.sound(ctx, viewW - 62, 62, 23, !(save.muted || hostMuted)); }
 
@@ -426,6 +509,7 @@
         const k = Math.min(1, (2.4 - banner) * 5) * Math.min(1, banner * 3);
         ctx.globalAlpha = k; text(z.name, cx, viewH * 0.3, 66, '#ffd24a', 'center', 16); ctx.globalAlpha = 1;
       }
+      if (brief > 0 && !toasts.length) { ctx.globalAlpha = Math.min(1, brief * 2, (3.6 - brief) * 4); missions(cx, 236, 50); ctx.globalAlpha = 1; }
     }
 
     if (state === 'menu') {
@@ -444,20 +528,28 @@
       ctx.fillStyle = 'rgba(28,19,64,0.62)'; ctx.fillRect(0, 0, viewW, viewH);
       if (!CAPTURE) { ui.mute = roundBtn(viewW - 62, 62, 36); Art.icon.sound(ctx, viewW - 62, 62, 23, !(save.muted || hostMuted)); }
       fishCount(save.fish, 58, 62);
-      text(newBest ? 'NEW BEST!' : 'LOST IN SPACE', cx, mid - 400, 64, newBest ? '#ffd24a' : '#ff7fa3', 'center', 14);
-      text(String(score), cx, mid - 270, 170, '#ffffff', 'center', 22);
-      text('BEST ' + save.best, cx, mid - 158, 38, '#ffd24a', 'center', 8);
-      journey(cx, mid - 82, save.zone);
+      const msg = newBest ? 'NEW BEST!' : newZone ? ZONES[save.zone].name + '!' : 'LOST IN SPACE';
+      text(msg, cx, mid - 420, 64, newBest || newZone ? '#ffd24a' : '#ff7fa3', 'center', 14);
+      text(String(score), cx, mid - 300, 160, '#ffffff', 'center', 22);
       const n = ZONES[save.zone + 1];
-      text(newZone ? 'YOU REACHED ' + ZONES[save.zone].name : n ? 'REACH ' + n.at + ' FOR ' + n.name : 'YOU REACHED THE LAST GALAXY', cx, mid - 14, 32, '#ffffff', 'center', 8);
+      text('BEST ' + save.best + (n ? '   NEXT: ' + n.name + ' AT ' + n.at : ''), cx, mid - 196, 30, '#ffd24a', 'center', 8);
+      missions(cx, mid - 128, 52);
       let by = mid + 92;
       if (!continued && Platform.rewardedAvailable && score > 0) { ui.cont = button('WATCH AD: CONTINUE', cx, by, 540, 96, '#8dffb0', '#4fd07a', 'ad'); by += 124; }
+      else if (continued && !bonusUsed && Platform.rewardedAvailable) { ui.bonus = button('WATCH AD: +' + BONUS + ' FISH', cx, by, 540, 96, '#8dffb0', '#4fd07a', 'ad'); by += 124; }
       ui.retry = button('PLAY AGAIN', cx, by, 540, 96, '#7fd8ff', '#3fa9d6'); by += 124;
       const wide = !Platform.shareAvailable;
       ui.looks = button('SUITS', wide ? cx : cx - 160, by, wide ? 540 : 220, 96, '#ffd24a', '#e8a72c');
       if (!wide) ui.share = button('CHALLENGE', cx + 120, by, 300, 96, '#ff9dbb', '#e2668f');
     }
+
+    if (toasts.length) {
+      const u = toasts[0], k = Math.min(1, u.t * 6, (1.7 - u.t) * 5), y = 250 - (1 - k) * 30;
+      ctx.globalAlpha = Math.max(0, k); roundRect(cx - 250, y - 38, 500, 76, 38); ctx.fillStyle = '#2f9e5f'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.stroke();
+      text(u.a, cx - 212, y + 1, 36, '#ffffff', 'left'); Art.fish(ctx, cx + 130, y, 44, '#ff8a3c'); text('+' + u.b, cx + 164, y + 1, 36, '#ffd24a', 'left'); ctx.globalAlpha = 1;
+    }
   }
+  const BONUS = 15;
 
   function drawLooks(cx, mid) {
     text('SUITS', cx, mid - 460, 72, '#ffd24a', 'center', 16);
@@ -482,6 +574,7 @@
   let busy = false, looksFrom = 'menu', overAt = 0;
   function retry() {
     if (busy) return;
+    if (giftDue()) { giftNext = 'run'; state = 'gift'; return; }
     if (!Platform.interstitial || save.runs < 3) { startRun(); return; }   // no ad during the first runs
     busy = true;
     Platform.interstitial().then(() => { busy = false; startRun(); });
@@ -500,10 +593,16 @@
       else play('tap', 0.7);
       return;
     }
+    if (state === 'gift') {
+      if (hit(ui.gift, x, y)) takeGift(1);
+      else if (hit(ui.gift2, x, y)) { busy = true; Platform.rewarded().then((ok) => { busy = false; if (ok) takeGift(2); }); }
+      return;
+    }
     if (hit(ui.looks, x, y)) { play('tap'); looksFrom = state; state = 'looks'; return; }
     if (state === 'menu') { play('tap'); startRun(); return; }
     if (state === 'over') {
       if (hit(ui.cont, x, y)) { busy = true; Platform.rewarded().then((ok) => { busy = false; if (ok) continueRun(); }); return; }
+      if (hit(ui.bonus, x, y)) { busy = true; Platform.rewarded().then((ok) => { busy = false; if (ok) { bonusUsed = true; save.fish += BONUS; play('buy'); persist(); } }); return; }
       if (hit(ui.retry, x, y)) { play('tap'); retry(); return; }
       if (hit(ui.share, x, y)) Platform.share('I scored ' + score + ' in Orbit Jump. Can you beat me?');
     }
@@ -515,7 +614,7 @@
   window.addEventListener('keydown', (e) => {
     if (e.code !== 'Space' && e.code !== 'Enter' && e.code !== 'ArrowUp') return;
     e.preventDefault(); if (e.repeat) return;
-    if (state === 'over') { unlock(); if (!hostPaused) retry(); } else if (state !== 'looks') onTap(-1000, -1000);
+    if (state === 'over') { unlock(); if (!hostPaused) retry(); } else if (state === 'gift') { unlock(); if (!hostPaused && !busy) takeGift(1); } else if (state !== 'looks') onTap(-1000, -1000);
   });
 
   // ---------- loop ----------
@@ -536,7 +635,7 @@
   if (/[?&]debug\b/.test(location.search)) {
     window.__oj = { s: () => ({ state, score, player, current, planets, save, zoneIdx, made, ui, scale, continued, audio: actx && actx.state, sounds: Object.keys(buffers), musicOn, slow }),
       tap: () => onTap(-1000, -1000), at: (r) => onTap((r.x + r.w / 2) * scale, (r.y + r.h / 2) * scale), step: (dt) => update(dt), draw, aimed,
-      set: (o) => Object.assign(save, o), score: (n) => { score = n; made = Math.max(made, n); }, show: (s) => { state = s; }, cont: continueRun };
+      set: (o) => Object.assign(save, o), mission, takeGift, today, retry, score: (n) => { score = n; made = Math.max(made, n); }, show: (s) => { state = s; }, cont: continueRun };
   }
 
   // Capture mode (dev only): an auto-player records frames and the list of sounds for the promo videos.
@@ -564,13 +663,14 @@
     .then(() => Platform.load())
     .then((d) => {
       if (d && typeof d === 'object') save = Object.assign(save, d);
+      if (!save.m || !Array.isArray(save.m.list) || save.m.list.length !== 3) newSet(0);
       if (!Array.isArray(save.owned) || !save.owned.length) save.owned = ['rookie'];
       initAudio(); syncAudio();
       let n = 0; Platform.progress(10);
       return Promise.all(SFX.map((s) => loadSound(s).then(() => Platform.progress(10 + Math.round(++n / SFX.length * 90)))));
     })
     .then(() => {
-      resize(); reset(); state = 'menu'; last = performance.now();
+      resize(); reset(); state = giftDue() ? 'gift' : 'menu'; last = performance.now();
       update(0); draw();
       requestAnimationFrame((t) => { frame(t); Platform.loadingStop(); });
       loadSound('music').then(syncAudio);   // the music is long: it joins when ready
