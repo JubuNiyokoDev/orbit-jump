@@ -39,7 +39,7 @@
     shareAvailable: !!navigator.share,
   // [not-playgama]
     share(text, score) {
-      if (navigator.share) navigator.share({ title: 'Orbit Jump', text, url: location.origin + location.pathname + '?c=' + score }).catch(() => {});
+      if (navigator.share) navigator.share({ title: 'Orbit Jump', text, url: 'https://jubuniyokodev.github.io/orbit-jump/?c=' + score }).catch(() => {});
     },
     // Score to beat from the link that opened the game, 0 if none. Hosts without this have no challenges.
     challenge() { return scoreIn(/^(\d{1,6})$/, QS.get('c')); },

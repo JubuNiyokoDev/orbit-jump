@@ -10,6 +10,7 @@
   const PLAYER_R = 18;        // hit radius of the cat
   const LAUNCH_SPEED = 1150;
   const MAX_FLIGHT = 1.4;     // seconds in the air before the cat is lost
+  const LIVES = 3;            // a fall costs one, the monster takes them all
   const CHEESE_LIFE = 3.6;    // seconds a cheese moon holds the cat
 
   // Zones: the journey. Each one has its own sky and favourite planet.
@@ -51,7 +52,7 @@
       adFish: (n) => 'WATCH AD: ' + n + ' FISH', adBonus: (n) => 'WATCH AD: +' + n + ' FISH', adGo: 'WATCH AD: CONTINUE',
       play: 'PLAY', suits: 'SUITS', on: 'ON', wear: 'WEAR', best: (n) => 'BEST ' + n, next: (z, n) => 'NEXT: ' + z + ' AT ' + n,
       newBest: 'NEW BEST!', lost: 'LOST IN SPACE', again: 'PLAY AGAIN', challenge: 'CHALLENGE',
-      dare: (n) => 'A FRIEND SCORED ' + n + '. BEAT IT!', dareWon: (n) => 'YOU BEAT ' + n + '!', dareDone: 'CHALLENGE WON', dareBack: 'CHALLENGE BACK',
+      dare: (n) => 'A FRIEND SCORED ' + n + '. BEAT IT!', dareWon: (n) => 'YOU BEAT ' + n + '!', dareDone: 'CHALLENGE WON', dareBack: 'CHALLENGE BACK', friendGift: 'GIFT FROM A FRIEND',
       bank: 'BANK', bagHint: 'BANK YOUR FISH OR LOSE HALF', lostFish: (n) => 'YOU LOST ' + n + ' FISH', adSave: (n) => 'AD: CONTINUE, SAVE ' + n + ' FISH', bagSaved: 'BAG SAVED',
       wake: 'SOMETHING IS FOLLOWING YOU...', wakeSub: 'KEEP JUMPING!', eaten: 'CHOMP!',
       event: 'WINTER PARTY UNTIL JANUARY 6 (UTC)', gifts: (n) => 'CATCH ' + n + ' GIFTS', hops: (n) => 'LAND ON ' + n + ' PLANETS', newSuit: (s) => 'NEW SUIT: ' + s,
@@ -68,7 +69,7 @@
       adFish: (n) => 'VER ANUNCIO: ' + n + ' PECES', adBonus: (n) => 'VER ANUNCIO: +' + n + ' PECES', adGo: 'VER ANUNCIO: SEGUIR',
       play: 'JUGAR', suits: 'TRAJES', on: 'PUESTO', wear: 'USAR', best: (n) => 'RÉCORD ' + n, next: (z, n) => 'SIGUIENTE: ' + z + ' A LOS ' + n,
       newBest: '¡NUEVO RÉCORD!', lost: 'PERDIDO EN EL ESPACIO', again: 'JUGAR OTRA VEZ', challenge: 'RETAR',
-      dare: (n) => 'UN AMIGO HIZO ' + n + '. ¡SUPÉRALO!', dareWon: (n) => '¡SUPERASTE LOS ' + n + '!', dareDone: '¡RETO SUPERADO!', dareBack: 'DEVOLVER EL RETO',
+      dare: (n) => 'UN AMIGO HIZO ' + n + '. ¡SUPÉRALO!', dareWon: (n) => '¡SUPERASTE LOS ' + n + '!', dareDone: '¡RETO SUPERADO!', dareBack: 'DEVOLVER EL RETO', friendGift: 'REGALO DE UN AMIGO',
       bank: 'GUARDAR', bagHint: 'GUARDA TUS PECES O PERDERÁS LA MITAD', lostFish: (n) => 'PERDISTE ' + n + (n > 1 ? ' PECES' : ' PEZ'), adSave: (n) => 'ANUNCIO: SEGUIR Y SALVAR ' + n, bagSaved: '¡BOLSA SALVADA!',
       wake: 'ALGO TE SIGUE...', wakeSub: '¡NO DEJES DE SALTAR!', eaten: '¡ÑAM!',
       event: 'FIESTA NAVIDEÑA HASTA EL 6 DE ENERO (UTC)', gifts: (n) => 'ATRAPA ' + n + ' REGALOS', hops: (n) => 'ATERRIZA EN ' + n + ' PLANETAS', newSuit: (s) => 'TRAJE NUEVO: ' + s,
@@ -85,7 +86,7 @@
       adFish: (n) => 'VER ANÚNCIO: ' + n + ' PEIXES', adBonus: (n) => 'VER ANÚNCIO: +' + n + ' PEIXES', adGo: 'VER ANÚNCIO: CONTINUAR',
       play: 'JOGAR', suits: 'TRAJES', on: 'EM USO', wear: 'USAR', best: (n) => 'RECORDE ' + n, next: (z, n) => 'PRÓXIMA: ' + z + ' COM ' + n,
       newBest: 'NOVO RECORDE!', lost: 'PERDIDO NO ESPAÇO', again: 'JOGAR DE NOVO', challenge: 'DESAFIAR',
-      dare: (n) => 'UM AMIGO FEZ ' + n + '. SUPERE!', dareWon: (n) => 'VOCÊ PASSOU DE ' + n + '!', dareDone: 'DESAFIO VENCIDO', dareBack: 'DESAFIAR DE VOLTA',
+      dare: (n) => 'UM AMIGO FEZ ' + n + '. SUPERE!', dareWon: (n) => 'VOCÊ PASSOU DE ' + n + '!', dareDone: 'DESAFIO VENCIDO', dareBack: 'DESAFIAR DE VOLTA', friendGift: 'PRESENTE DE UM AMIGO',
       bank: 'GUARDAR', bagHint: 'GUARDE SEUS PEIXES OU PERCA METADE', lostFish: (n) => 'VOCÊ PERDEU ' + n + (n > 1 ? ' PEIXES' : ' PEIXE'), adSave: (n) => 'ANÚNCIO: SEGUIR E SALVAR ' + n, bagSaved: 'SACOLA SALVA!',
       wake: 'TEM ALGO ATRÁS DE VOCÊ...', wakeSub: 'NÃO PARE DE PULAR!', eaten: 'NHAC!',
       event: 'FESTA DE FIM DE ANO ATÉ 6 DE JANEIRO (UTC)', gifts: (n) => 'PEGUE ' + n + ' PRESENTES', hops: (n) => 'POUSE EM ' + n + ' PLANETAS', newSuit: (s) => 'TRAJE NOVO: ' + s,
@@ -102,7 +103,7 @@
       adFish: (n) => 'ЗА РЕКЛАМУ: ' + ruFish(n), adBonus: (n) => 'ЗА РЕКЛАМУ: +' + ruFish(n), adGo: 'РЕКЛАМА: ПРОДОЛЖИТЬ',
       play: 'ИГРАТЬ', suits: 'КОСТЮМЫ', on: 'ВЫБРАН', wear: 'НАДЕТЬ', best: (n) => 'РЕКОРД ' + n, next: (z, n) => 'ДАЛЬШЕ: ' + z + ' — ' + n,
       newBest: 'НОВЫЙ РЕКОРД!', lost: 'ПОТЕРЯЛСЯ В КОСМОСЕ', again: 'ЕЩЁ РАЗ', challenge: 'ВЫЗОВ',
-      dare: (n) => 'ДРУГ НАБРАЛ ' + n + '. ПОБЕЙ!', dareWon: (n) => 'СЧЁТ ' + n + ' ПОБИТ!', dareDone: 'ВЫЗОВ ВЫПОЛНЕН', dareBack: 'ВЫЗОВ В ОТВЕТ',
+      dare: (n) => 'ДРУГ НАБРАЛ ' + n + '. ПОБЕЙ!', dareWon: (n) => 'СЧЁТ ' + n + ' ПОБИТ!', dareDone: 'ВЫЗОВ ВЫПОЛНЕН', dareBack: 'ВЫЗОВ В ОТВЕТ', friendGift: 'ПОДАРОК ОТ ДРУГА',
       bank: 'СПРЯТАТЬ', bagHint: 'СПРЯЧЬ РЫБОК, ИЛИ ПОТЕРЯЕШЬ ПОЛОВИНУ', lostFish: (n) => 'МИНУС ' + ruFish(n), adSave: (n) => 'РЕКЛАМА: ДАЛЬШЕ И СПАСТИ ' + n, bagSaved: 'УЛОВ СПАСЁН',
       wake: 'ЗА ТОБОЙ КТО-ТО КРАДЁТСЯ...', wakeSub: 'НЕ СТОЙ НА МЕСТЕ!', eaten: 'ХРУМ!',
       event: 'ЗИМНИЙ ПРАЗДНИК ПО 6 ЯНВАРЯ (UTC)', gifts: (n) => 'ПОЙМАЙ ' + ru(n, 'ПОДАРОК', 'ПОДАРКА', 'ПОДАРКОВ'), hops: (n) => 'СЯДЬ НА ' + ru(n, 'ПЛАНЕТУ', 'ПЛАНЕТЫ', 'ПЛАНЕТ'), newSuit: (s) => 'НОВЫЙ КОСТЮМ: ' + s,
@@ -119,7 +120,7 @@
       adFish: (n) => 'VOIR UNE PUB : ' + n + ' POISSONS', adBonus: (n) => 'VOIR UNE PUB : +' + n + ' POISSONS', adGo: 'VOIR UNE PUB : CONTINUER',
       play: 'JOUER', suits: 'TENUES', on: 'PORTÉE', wear: 'METTRE', best: (n) => 'RECORD ' + n, next: (z, n) => 'ENSUITE : ' + z + ' À ' + n,
       newBest: 'NOUVEAU RECORD !', lost: 'PERDU DANS L’ESPACE', again: 'REJOUER', challenge: 'DÉFIER',
-      dare: (n) => 'UN AMI A FAIT ' + n + '. FAIS MIEUX !', dareWon: (n) => 'TU AS BATTU ' + n + ' !', dareDone: 'DÉFI RELEVÉ !', dareBack: 'DÉFIER EN RETOUR',
+      dare: (n) => 'UN AMI A FAIT ' + n + '. FAIS MIEUX !', dareWon: (n) => 'TU AS BATTU ' + n + ' !', dareDone: 'DÉFI RELEVÉ !', dareBack: 'DÉFIER EN RETOUR', friendGift: 'CADEAU D’UN AMI',
       bank: 'À L’ABRI', bagHint: 'METS TES POISSONS À L’ABRI OU PERDS LA MOITIÉ', lostFish: (n) => 'TU AS PERDU ' + n + (n > 1 ? ' POISSONS' : ' POISSON'), adSave: (n) => 'PUB : CONTINUER, EN SAUVER ' + n, bagSaved: 'SAC SAUVÉ !',
       wake: 'QUELQUE CHOSE TE SUIT...', wakeSub: 'NE T’ARRÊTE PAS !', eaten: 'CROC !',
       event: 'FÊTE D’HIVER JUSQU’AU 6 JANVIER (UTC)', gifts: (n) => 'ATTRAPE ' + n + ' CADEAUX', hops: (n) => 'ATTERRIS SUR ' + n + ' PLANÈTES', newSuit: (s) => 'NOUVELLE TENUE : ' + s,
@@ -136,7 +137,7 @@
       adFish: (n) => 'TONTON IKLAN: ' + n + ' IKAN', adBonus: (n) => 'TONTON IKLAN: +' + n + ' IKAN', adGo: 'TONTON IKLAN: LANJUT',
       play: 'MAIN', suits: 'KOSTUM', on: 'DIPAKAI', wear: 'PAKAI', best: (n) => 'REKOR ' + n, next: (z, n) => 'BERIKUTNYA: ' + z + ' DI ' + n,
       newBest: 'REKOR BARU!', lost: 'HILANG DI ANGKASA', again: 'MAIN LAGI', challenge: 'TANTANG',
-      dare: (n) => 'TEMANMU DAPAT ' + n + '. KALAHKAN!', dareWon: (n) => 'SKOR ' + n + ' TERLEWATI!', dareDone: 'TANTANGAN MENANG', dareBack: 'TANTANG BALIK',
+      dare: (n) => 'TEMANMU DAPAT ' + n + '. KALAHKAN!', dareWon: (n) => 'SKOR ' + n + ' TERLEWATI!', dareDone: 'TANTANGAN MENANG', dareBack: 'TANTANG BALIK', friendGift: 'HADIAH DARI TEMAN',
       bank: 'SIMPAN', bagHint: 'SIMPAN IKANMU ATAU HILANG SEPARUH', lostFish: (n) => 'KAMU KEHILANGAN ' + n + ' IKAN', adSave: (n) => 'IKLAN: LANJUT, SELAMATKAN ' + n, bagSaved: 'TAS SELAMAT',
       wake: 'ADA YANG MENGIKUTIMU...', wakeSub: 'TERUS LOMPAT!', eaten: 'HAP!',
       event: 'PESTA MUSIM DINGIN SAMPAI 6 JANUARI (UTC)', gifts: (n) => 'TANGKAP ' + n + ' KADO', hops: (n) => 'MENDARAT DI ' + n + ' PLANET', newSuit: (s) => 'KOSTUM BARU: ' + s,
@@ -172,7 +173,7 @@
   }
 
   // ---------- save (through the host adapter only) ----------
-  let save = { best: 0, fish: 0, muted: false, look: 'rookie', owned: ['rookie'], zone: 0, runs: 0, tut: false, day: 0, streak: 0, m: null, dares: [], dareDay: 0, banks: 0, wakes: 0, ev: null };
+  let save = { best: 0, fish: 0, muted: false, look: 'rookie', owned: ['rookie'], zone: 0, runs: 0, tut: false, day: 0, streak: 0, m: null, dares: [], dareDay: 0, banks: 0, wakes: 0, ev: null, invited: false, sentDay: 0 };
   let canSave = true;   // false when the save could not be read: never overwrite a progress we did not see
   function persist() { if (canSave) Platform.save(save); }
   function look() { return LOOKS.find((l) => l.id === save.look) || LOOKS[0]; }
@@ -233,7 +234,17 @@
     ['#ffd24a', '#ff7fa3', '#8dffb0', '#7fd8ff', '#ffffff'].forEach((c) => burst(player.x, player.y, c, 16, 700));
   }
   function shareScore() { return Platform.shareAvailable ? score || save.best : 0; }   // 0: nothing to send
-  function sendDare(n) { Platform.share(T.share(n), n); }
+  // Sending a challenge pays once a day; a new player who comes through one starts with a gift.
+  const SEND_PAY = 10, WELCOME_PAY = 15;
+  function sendPays() { return utcDay() > (save.sentDay || 0); }
+  function sendDare(n) {
+    Platform.share(T.share(n), n);
+    if (sendPays()) { save.sentDay = utcDay(); save.fish += SEND_PAY; toasts.push({ a: T.challenge, b: SEND_PAY, t: 0 }); play('buy'); persist(); }
+  }
+  function welcome() {
+    if (!dare || save.invited || save.runs) return;
+    save.invited = true; save.fish += WELCOME_PAY; toasts.push({ a: T.friendGift, b: WELCOME_PAY, t: -0.6 }); persist();
+  }
 
   // ---------- the bag: fish of this run, at risk until they are banked ----------
   const MULT = [[18, 2.5], [8, 1.5], [0, 1]];   // jumps since the bag was last banked
@@ -260,7 +271,7 @@
     pulse = Math.max(0, pulse - real * 4); beatT -= real;
     if (musicGain) musicGain.gain.value = 0.55 * (1 - nearShown * 0.6);
     if (state === 'play' && near > 0.3 && beatT <= 0) { heartbeat(near); pulse = 1; beatT = 1.1 - Math.min(near, 1) * 0.72; if (near > 0.65) Platform.haptic('land'); }
-    if (state === 'play' && near >= 1) { deadBy = 'bite'; biteTop = monsterTop(); player.vx = player.vy = 0; die(); }
+    if (state === 'play' && near >= 1) { deadBy = 'bite'; lives = 0; biteTop = monsterTop(); player.vx = player.vy = 0; die(); }
   }
 
   // ---------- winter event: 15 December to 6 January, UTC, every year ----------
@@ -339,7 +350,7 @@
   let state = 'loading';       // loading | menu | looks | play | dying | over
   let planets = [], treats = [], particles = [], trail = [], popups = [];
   let player, current, camY = 0, score = 0, flightT, shake, deadT, continued, topY, made, clock = 0;
-  let zoneIdx = 0, zoneBlend = 1, banner = 0, newBest = false, newZone = false, squash = 0, combo = 0, slow = 1, caught = 0, bonusUsed = false, brief = 0;
+  let zoneIdx = 0, zoneBlend = 1, banner = 0, newBest = false, newZone = false, squash = 0, combo = 0, slow = 1, lives = LIVES, lifePop = 0, back = null, caught = 0, bonusUsed = false, brief = 0;
 
   function rand(a, b) { return a + Math.random() * (b - a); }
   function zoneOf(n) { let z = 0; while (z + 1 < ZONES.length && n >= ZONES[z + 1].at) z++; return z; }
@@ -368,6 +379,7 @@
   function reset() {
     checkSeason(); planets = []; treats = []; particles = []; trail = []; popups = [];
     bag = bagHops = lostFish = bagPop = hops = near = nearShown = risen = wake = pulse = 0; awake = bitten = false; deadBy = '';
+    lives = LIVES; lifePop = 0; back = null;
     score = 0; flightT = 0; shake = 0; deadT = 0; continued = false; made = 1; combo = 0; caught = 0; bonusUsed = false; brief = 0; dareRun = false; cheer = 0;
     zoneIdx = 0; zoneBlend = 1; banner = 0; newBest = false; newZone = false; squash = 0;
     const first = makePlanet(0, 0);
@@ -412,6 +424,25 @@
     burst(player.x, player.y, '#ffffff', 5, 200);
   }
 
+  // A fall with a life left: a bubble brings the cat back to its last planet, and the monster comes closer.
+  function fall() {
+    if (lives < 2) { lives = 0; die(); return; }
+    lives--; lifePop = 1; combo = 0; bagHops = 0; shake = 12; play('lose', 1.35, 0.4); Platform.haptic('die');
+    if (awake) near = Math.max(near, Math.min(0.8, near + 0.2));
+    current.gone = false; current.stood = 0; current.r = current.r0;
+    if (planets.indexOf(current) < 0) planets.unshift(current);
+    const edge = viewW - 40; back = { x: Math.max(40, Math.min(edge, player.x)), y: Math.max(camY + 40, Math.min(camY + viewH - 40, player.y)), t: 0 };
+    player.x = back.x; player.y = back.y; player.vx = player.vy = 0; trail = [];
+  }
+  function floatBack(dt) {
+    back.t += dt / 0.75; const k = Math.min(1, back.t), e = k * k * (3 - 2 * k), top = current.y - current.r - PLAYER_R;
+    player.x = back.x + (current.x - back.x) * e; player.y = back.y + (top - back.y) * e - Math.sin(k * Math.PI) * 60;
+    if (k < 1) return;
+    back = null; player.attached = true; player.rel = -Math.PI / 2 - current.angle; placeOnPlanet(); squash = 1;
+    burst(player.x, player.y, '#bfeaff', 14, 320); play('land', 1.1, 0.4);
+  }
+  function lifeUp() { if (lives >= LIVES) return; lives++; lifePop = 1; popups.push({ x: player.x, y: player.y - 110, text: '+1', heart: true, t: 0, gold: true }); play('buy', 1.25, 0.5); }
+
   function die() {
     state = 'dying'; deadT = 0; shake = 16;
     if (deadBy !== 'bite') play('lose', 1, 0.6);
@@ -430,7 +461,7 @@
 
   function continueRun() {
     // Back on the last planet, made safe again.
-    continued = true; combo = 0; near = 0; deadBy = ''; bitten = false; bagHops = 0;
+    continued = true; lives = 2; lifePop = 1; back = null; combo = 0; near = 0; deadBy = ''; bitten = false; bagHops = 0;
     if (lostFish) { save.fish += lostFish; toasts.push({ a: T.bagSaved, b: lostFish, t: 0 }); lostFish = 0; persist(); }
     current.gone = false; current.stood = 0; current.r = current.r0;
     if (planets.indexOf(current) < 0) planets.unshift(current);
@@ -462,17 +493,20 @@
     while (planets.length - idx < 6) addPlanetAbove();
     const z = zoneOf(score);
     if (z > zoneIdx) {
-      zoneIdx = z; zoneBlend = 0; banner = 2.4; play('zone', 1, 0.6); Platform.happytime();
+      zoneIdx = z; zoneBlend = 0; banner = 2.4; lifeUp(); play('zone', 1, 0.6); Platform.happytime();
       if (z > save.zone) { save.zone = z; newZone = true; persist(); }
     }
     if (!save.tut && score >= 3) { save.tut = true; persist(); }
   }
 
+  // The help fades: strong for the first jumps ever, light until the player has scored 15 once.
+  function helping() { return state === 'play' && player.attached && (!save.tut || (save.best < 15 && score < 12)); }
+
   function update(real) {
     clock += real;
     // The first jumps ever: time slows while the cat is lined up, so the player sees when to tap.
-    const teach = state === 'play' && !save.tut && player.attached && aimed(0.75);
-    slow += ((teach ? 0.16 : 1) - slow) * Math.min(1, real * 12);
+    const teach = helping() && aimed(0.75);
+    slow += ((teach ? (save.tut ? 0.5 : 0.16) : 1) - slow) * Math.min(1, real * 12);
     const dt = real * slow;
 
     for (const p of planets) {
@@ -491,7 +525,8 @@
           current.gone = true; burst(current.x, current.y, '#ffd24a', 34, 520); shake = 10; play('crumble', 1.2, 0.7);
           jump();
         }
-      } else {
+      } else if (back) floatBack(real);
+      else {
         flightT += dt;
         player.x += player.vx * dt; player.y += player.vy * dt;
         trail.push({ x: player.x, y: player.y }); if (trail.length > 12) trail.shift();
@@ -505,7 +540,7 @@
           if (Math.hypot(p.x - player.x, p.y - player.y) < p.r + PLAYER_R) { land(p); break; }
         }
         const sx = player.x, sy = player.y - camY;
-        if (!player.attached && (flightT > MAX_FLIGHT || sx < -60 || sx > viewW + 60 || sy > viewH + 60 || sy < -260)) die();
+        if (!player.attached && (flightT > MAX_FLIGHT || sx < -60 || sx > viewW + 60 || sy > viewH + 60 || sy < -260)) fall();
       }
       while (planets.length > 2 && planets[0] !== current && planets[0] !== player.from && planets[0].y - camY > viewH + 400) planets.shift();
       treats = treats.filter((c) => !c.taken && c.y - camY < viewH + 200);
@@ -519,7 +554,7 @@
     hunt(dt, real);
     camY += (current.y - viewH * 0.68 - camY) * Math.min(1, dt * 4);
     shake = Math.max(0, shake - dt * 40); squash = Math.max(0, squash - dt * 5);
-    zoneBlend = Math.min(1, zoneBlend + real * 0.8); cheer = Math.max(0, cheer - real); if (!cheer) { if (wake) wake = Math.max(0, wake - real); else banner = Math.max(0, banner - real); } bagPop = Math.max(0, bagPop - real * 2);
+    zoneBlend = Math.min(1, zoneBlend + real * 0.8); cheer = Math.max(0, cheer - real); if (!cheer) { if (wake) wake = Math.max(0, wake - real); else banner = Math.max(0, banner - real); } bagPop = Math.max(0, bagPop - real * 2); lifePop = Math.max(0, lifePop - real * 1.6);
     if (state === 'menu' && fest.fire) fireworks(real); brief = Math.max(0, brief - real);
     if (toasts.length && (toasts[0].t += real) > 1.7) toasts.shift();
     for (const q of particles) { q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 0.96; q.vy *= 0.96; q.life -= dt; }
@@ -708,6 +743,11 @@
     const x = player.x, y = player.y - camY, g = ctx.createRadialGradient(x, y, viewH * (0.34 - k * 0.14), x, y, viewH * 0.85);
     g.addColorStop(0, 'rgba(20,4,30,0)'); g.addColorStop(1, 'rgba(20,4,30,' + (0.92 * k).toFixed(3) + ')'); ctx.fillStyle = g; ctx.fillRect(0, 0, viewW, viewH);
   }
+  function heart(x, y, r, on) {
+    ctx.beginPath(); ctx.moveTo(x, y + r); ctx.bezierCurveTo(x - r * 2, y - r * 0.35, x - r * 0.85, y - r * 1.45, x, y - r * 0.45); ctx.bezierCurveTo(x + r * 0.85, y - r * 1.45, x + r * 2, y - r * 0.35, x, y + r); ctx.closePath();
+    ctx.lineJoin = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.stroke(); ctx.fillStyle = on ? '#ff5d6c' : '#5a4a8c'; ctx.fill();
+  }
+  function drawLives() { for (let i = 0; i < LIVES; i++) { const edge = lifePop && (i === lives || i === lives - 1); heart(50 + i * 54, 180, 19 * (1 + (edge ? lifePop * 0.45 : 0)), i < lives); } }
   // The bag and its button, bottom left.
   function drawBag() {
     const n = worth(), m = mult(), w = 226, h = 100, x = 20 + w / 2, y = viewH - 92, can = n > 0 && state === 'play';
@@ -726,7 +766,7 @@
     ctx.save();
     ctx.translate(shake ? rand(-shake, shake) : 0, -camY + (shake ? rand(-shake, shake) : 0));
     for (const c of treats) if (!c.taken) { ctx.save(); ctx.translate(c.x, c.y + Math.sin(c.t * 2) * 7); ctx.rotate(Math.sin(c.t * 3) * 0.18); if (c.gift) Art.gift(ctx, 0, 0, 54); else Art.fish(ctx, 0, 0, 50, '#ff8a3c'); ctx.restore(); }
-    const teaching = state === 'play' && !save.tut && player.attached;
+    const teaching = helping();
     const nxt = planets[planets.indexOf(current) + 1];
     for (const p of planets) {
       if (p.gone || p.y - camY < -260 || p.y - camY > viewH + 260) continue;
@@ -752,14 +792,15 @@
       const lk = look();
       if (player.attached) drawCat(current.x + Math.cos(player.dir) * (current.r + 3), current.y + Math.sin(player.dir) * (current.r + 3), player.dir + Math.PI / 2, 0.86, lk, 'stand', squash);
       else {
-        const rot = Math.atan2(player.vy, player.vx) + Math.PI / 2 + (state === 'dying' ? deadT * 9 : 0), sz = state === 'dying' ? Math.max(0.1, 0.86 * (1 - deadT * 0.8)) : 0.86;
-        ctx.save(); ctx.translate(player.x, player.y); ctx.rotate(rot); ctx.translate(0, 40 * sz); ctx.scale(sz * 0.94, sz * 1.06); Art.cat(ctx, lk, state === 'dying' ? 'lost' : 'fly', clock, false); ctx.restore();
+        const rot = (back ? Math.sin(clock * 9) * 0.3 : Math.atan2(player.vy, player.vx) + Math.PI / 2) + (state === 'dying' ? deadT * 9 : 0), sz = state === 'dying' ? Math.max(0.1, 0.86 * (1 - deadT * 0.8)) : 0.86;
+        ctx.save(); ctx.translate(player.x, player.y); ctx.rotate(rot); ctx.translate(0, 40 * sz); ctx.scale(sz * 0.94, sz * 1.06); Art.cat(ctx, lk, state === 'dying' || back ? 'lost' : 'fly', clock, false); ctx.restore();
+        if (back) { ctx.beginPath(); ctx.arc(player.x, player.y, 58 + Math.sin(clock * 12) * 3, 0, TAU); ctx.fillStyle = 'rgba(190,234,255,0.28)'; ctx.fill(); ctx.strokeStyle = '#d8f4ff'; ctx.lineWidth = 6; ctx.stroke(); ctx.beginPath(); ctx.arc(player.x - 22, player.y - 24, 9, 0, TAU); ctx.fillStyle = '#ffffff'; ctx.fill(); }
       }
     }
     for (const q of particles) { ctx.globalAlpha = Math.max(0, Math.min(1, q.life / q.max)); if (q.fish) { ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.r * q.life * 3); Art.fish(ctx, 0, 0, 44, '#ff8a3c'); ctx.restore(); continue; } ctx.fillStyle = q.color; ctx.beginPath(); ctx.arc(q.x, q.y, q.r * (0.4 + q.life), 0, TAU); ctx.fill(); }
-    for (const u of popups) { ctx.globalAlpha = Math.min(1, 2 - u.t * 2.2); const sz = u.gold ? 46 : 42; font(sz); const half = Math.max(150, ctx.measureText(u.text).width / 2 + 12), px = Math.max(half, Math.min(viewW - half, u.x)); text(u.text, px, u.y - u.t * 70, sz, u.gold ? '#ffd24a' : '#ffffff', 'center', 10); }
+    for (const u of popups) { ctx.globalAlpha = Math.min(1, 2 - u.t * 2.2); const sz = u.gold ? 46 : 42; font(sz); const half = Math.max(150, ctx.measureText(u.text).width / 2 + 12), px = Math.max(half, Math.min(viewW - half, u.x)); text(u.text, px, u.y - u.t * 70, sz, u.gold ? '#ffd24a' : '#ffffff', 'center', 10); if (u.heart) heart(px + 62, u.y - u.t * 70, 20, true); }
     ctx.globalAlpha = 1;
-    if (teaching && aimed(0.75)) { const s = 1 + Math.sin(clock * 14) * 0.12; Art.icon.hand(ctx, colX + COL_W - 130, camY + viewH * 0.82, 62 * s); text(T.tap, colX + COL_W - 130, camY + viewH * 0.82 - 90, 56, '#8dffb0', 'center', 12, 230); }
+    if (teaching && !save.tut && aimed(0.75)) { const s = 1 + Math.sin(clock * 14) * 0.12; Art.icon.hand(ctx, colX + COL_W - 130, camY + viewH * 0.82, 62 * s); text(T.tap, colX + COL_W - 130, camY + viewH * 0.82 - 90, 56, '#8dffb0', 'center', 12, 230); }
     ctx.restore();
   }
 
@@ -794,7 +835,7 @@
     if (state === 'play' || state === 'dying') {
       text(String(score), cx, 96, 104, '#ffffff', 'center', 16);
       if (dare && (!dareWon || dareRun)) dareTag(cx - ctx.measureText(String(score)).width / 2 - 24, 124);
-      fishCount(save.fish, 58, 62); drawBag();
+      fishCount(save.fish, 58, 62); drawBag(); drawLives();
       const z = ZONES[zoneIdx], n = ZONES[zoneIdx + 1];
       if (n) {
         const w = 260, k = Math.min(1, (score - z.at) / (n.at - z.at)), y = 172;
@@ -849,6 +890,8 @@
       if (!wide) ui.share = button(T.challenge, cx + 120, by, 300, 96, '#ff9dbb', '#e2668f');
     }
 
+    if (state !== 'looks' && state !== 'gift' && sendPays()) sendBadge();
+
     if (toasts.length) {
       const u = toasts[0], k = Math.min(1, u.t * 6, (1.7 - u.t) * 5), y = 250 - (1 - k) * 30;
       ctx.globalAlpha = Math.max(0, k); roundRect(cx - 250, y - 38, 500, 76, 38); ctx.fillStyle = '#2f9e5f'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.stroke();
@@ -858,6 +901,12 @@
     }
   }
   const BONUS = 15;
+  // Shows on the share button that sending a challenge pays today.
+  function sendBadge() {
+    const r = ui.share; if (!r) return;
+    const x = r.x + r.w - 26, y = r.y - 4; roundRect(x - 50, y - 22, 100, 44, 22); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.stroke();
+    Art.fish(ctx, x - 24, y, 32, '#ff8a3c'); text('+' + SEND_PAY, x - 4, y + 1, 26, INK, 'left');
+  }
 
   function drawLooks(cx, mid) {
     text(T.suits, cx, mid - 460, 72, '#ffd24a', 'center', 16);
@@ -946,7 +995,7 @@
   }
 
   if (/[?&]debug\b/.test(location.search)) {
-    window.__oj = { s: () => ({ state, score, player, current, planets, save, zoneIdx, made, ui, scale, continued, near, awake, deadBy, bag, worth: worth(), mult: mult(), lostFish, caught, hops, fest, toasts, audio: actx && actx.state, sounds: Object.keys(buffers), musicOn, slow }),
+    window.__oj = { s: () => ({ state, score, player, current, planets, save, zoneIdx, made, ui, scale, continued, near, awake, deadBy, bag, lives, back, worth: worth(), mult: mult(), lostFish, caught, hops, fest, toasts, audio: actx && actx.state, sounds: Object.keys(buffers), musicOn, slow }),
       dare: () => ({ dare, dareWon, dareRun, pays: darePays() }), land: (n) => { score = n; player.from = current; land(planets[planets.indexOf(current) + 1]); },
       bank, near: (n) => { near = n; }, treat: (gift) => { treats.push({ x: player.x, y: player.y, t: 0, taken: false, gift }); }, addBag: (n) => { bag += n; }, festive,
       tap: () => onTap(-1000, -1000), at: (r) => onTap((r.x + r.w / 2) * scale, (r.y + r.h / 2) * scale), step: (dt) => update(dt), draw, aimed,
@@ -986,7 +1035,7 @@
       if (!Array.isArray(save.dares)) save.dares = [];
       pickLanguage();
       if (Platform.shareAvailable && Platform.challenge) dare = Platform.challenge();
-      initAudio(); syncAudio();
+      welcome(); initAudio(); syncAudio();
       Platform.progress(60);
       Promise.all(SFX.map(loadSound)).then(() => loadSound('music')).then(syncAudio);   // not awaited: each sound joins when it arrives, the long music last
     })
