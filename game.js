@@ -156,7 +156,7 @@
   const CAPTURE = QS.has('capture');
   function resize() {
     dpr = FIXED_W ? 1 : Math.min(window.devicePixelRatio || 1, 2);
-    const cw = FIXED_W || window.innerWidth, ch = FIXED_H || window.innerHeight;
+    const cw = FIXED_W || Math.max(1, window.innerWidth), ch = FIXED_H || Math.max(1, window.innerHeight);   // 0 when the host starts us hidden
     canvas.width = Math.round(cw * dpr);
     canvas.height = Math.round(ch * dpr);
     scale = Math.min(cw / COL_W, ch / MIN_H);
@@ -887,7 +887,7 @@
   function retry() {
     if (busy) return;
     if (giftDue()) { giftNext = 'run'; state = 'gift'; return; }
-    if (!Platform.interstitial || save.runs < 3) { startRun(); return; }   // no ad during the first runs
+    if (!Platform.interstitial || save.runs < 3 || performance.now() < 90000) { startRun(); return; }   // no ad during the first runs and minutes
     busy = true;
     Platform.interstitial().then(() => { busy = false; startRun(); });
   }
@@ -987,14 +987,14 @@
       pickLanguage();
       if (Platform.shareAvailable && Platform.challenge) dare = Platform.challenge();
       initAudio(); syncAudio();
-      let n = 0, open = true; Platform.progress(10);
-      return within(Promise.all(SFX.map((s) => loadSound(s).then(() => { if (open) Platform.progress(10 + Math.round(++n / SFX.length * 90)); }))), 5000)
-        .catch(() => { open = false; Platform.progress(100); });   // late sounds join when they arrive
+      Platform.progress(60);
+      Promise.all(SFX.map(loadSound)).then(() => loadSound('music')).then(syncAudio);   // not awaited: each sound joins when it arrives, the long music last
     })
     .then(() => {
       resize(); reset(); state = giftDue() ? 'gift' : 'menu'; last = performance.now();
-      update(0); draw();
-      requestAnimationFrame((t) => { frame(t); Platform.loadingStop(); });
-      loadSound('music').then(syncAudio);   // the music is long: it joins when ready
+      update(0); draw(); Platform.progress(100);
+      // Ready now, not in requestAnimationFrame: a host that hides the game until it is ready would wait forever.
+      Platform.loadingStop();
+      requestAnimationFrame(frame);
     });
 })();
