@@ -18,12 +18,17 @@
   html, body { margin: 0; height: 100%; background: #1c1340; overflow: hidden; touch-action: none;
     -webkit-user-select: none; -webkit-touch-callout: none; user-select: none; -webkit-tap-highlight-color: transparent; }
   canvas { display: block; width: 100vw; height: 100vh; height: 100dvh; }
+  #load { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; pointer-events: none;
+    background: #1c1340; color: #fff; font: 800 34px system-ui, sans-serif; }
+  #load i { width: 64px; height: 64px; border: 8px solid rgba(255,255,255,.2); border-top-color: #ffd24a; border-radius: 50%; animation: turn .9s linear infinite; }
+  @keyframes turn { to { transform: rotate(360deg); } }
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
-<script src="platform.js?v=14"></script>
-<script src="art.js?v=14"></script>
-<script src="game.js?v=14"></script>
+<div id="load">Orbit Jump<i></i></div>
+<script src="platform.js?v=16"></script>
+<script src="art.js?v=16"></script>
+<script src="game.js?v=16"></script>
 </body>
 </html>

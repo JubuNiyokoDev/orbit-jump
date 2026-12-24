@@ -52,7 +52,7 @@
       adFish: (n) => 'WATCH AD: ' + n + ' FISH', adBonus: (n) => 'WATCH AD: +' + n + ' FISH', adGo: 'WATCH AD: CONTINUE',
       play: 'PLAY', suits: 'SUITS', on: 'ON', wear: 'WEAR', best: (n) => 'BEST ' + n, next: (z, n) => 'NEXT: ' + z + ' AT ' + n,
       newBest: 'NEW BEST!', lost: 'LOST IN SPACE', again: 'PLAY AGAIN', challenge: 'CHALLENGE',
-      dare: (n) => 'A FRIEND SCORED ' + n + '. BEAT IT!', dareWon: (n) => 'YOU BEAT ' + n + '!', dareDone: 'CHALLENGE WON', dareBack: 'CHALLENGE BACK', friendGift: 'GIFT FROM A FRIEND',
+      copied: 'LINK COPIED: PASTE IT TO A FRIEND', dare: (n) => 'A FRIEND SCORED ' + n + '. BEAT IT!', dareWon: (n) => 'YOU BEAT ' + n + '!', dareDone: 'CHALLENGE WON', dareBack: 'CHALLENGE BACK', friendGift: 'GIFT FROM A FRIEND',
       bank: 'BANK', bagHint: 'BANK YOUR FISH OR LOSE HALF', lostFish: (n) => 'YOU LOST ' + n + ' FISH', adSave: (n) => 'AD: CONTINUE, SAVE ' + n + ' FISH', bagSaved: 'BAG SAVED',
       wake: 'SOMETHING IS FOLLOWING YOU...', wakeSub: 'KEEP JUMPING!', eaten: 'CHOMP!',
       event: 'WINTER PARTY UNTIL JANUARY 6 (UTC)', gifts: (n) => 'CATCH ' + n + ' GIFTS', hops: (n) => 'LAND ON ' + n + ' PLANETS', newSuit: (s) => 'NEW SUIT: ' + s,
@@ -69,7 +69,7 @@
       adFish: (n) => 'VER ANUNCIO: ' + n + ' PECES', adBonus: (n) => 'VER ANUNCIO: +' + n + ' PECES', adGo: 'VER ANUNCIO: SEGUIR',
       play: 'JUGAR', suits: 'TRAJES', on: 'PUESTO', wear: 'USAR', best: (n) => 'RÉCORD ' + n, next: (z, n) => 'SIGUIENTE: ' + z + ' A LOS ' + n,
       newBest: '¡NUEVO RÉCORD!', lost: 'PERDIDO EN EL ESPACIO', again: 'JUGAR OTRA VEZ', challenge: 'RETAR',
-      dare: (n) => 'UN AMIGO HIZO ' + n + '. ¡SUPÉRALO!', dareWon: (n) => '¡SUPERASTE LOS ' + n + '!', dareDone: '¡RETO SUPERADO!', dareBack: 'DEVOLVER EL RETO', friendGift: 'REGALO DE UN AMIGO',
+      copied: 'ENLACE COPIADO: PÉGALO A UN AMIGO', dare: (n) => 'UN AMIGO HIZO ' + n + '. ¡SUPÉRALO!', dareWon: (n) => '¡SUPERASTE LOS ' + n + '!', dareDone: '¡RETO SUPERADO!', dareBack: 'DEVOLVER EL RETO', friendGift: 'REGALO DE UN AMIGO',
       bank: 'GUARDAR', bagHint: 'GUARDA TUS PECES O PERDERÁS LA MITAD', lostFish: (n) => 'PERDISTE ' + n + (n > 1 ? ' PECES' : ' PEZ'), adSave: (n) => 'ANUNCIO: SEGUIR Y SALVAR ' + n, bagSaved: '¡BOLSA SALVADA!',
       wake: 'ALGO TE SIGUE...', wakeSub: '¡NO DEJES DE SALTAR!', eaten: '¡ÑAM!',
       event: 'FIESTA NAVIDEÑA HASTA EL 6 DE ENERO (UTC)', gifts: (n) => 'ATRAPA ' + n + ' REGALOS', hops: (n) => 'ATERRIZA EN ' + n + ' PLANETAS', newSuit: (s) => 'TRAJE NUEVO: ' + s,
@@ -86,7 +86,7 @@
       adFish: (n) => 'VER ANÚNCIO: ' + n + ' PEIXES', adBonus: (n) => 'VER ANÚNCIO: +' + n + ' PEIXES', adGo: 'VER ANÚNCIO: CONTINUAR',
       play: 'JOGAR', suits: 'TRAJES', on: 'EM USO', wear: 'USAR', best: (n) => 'RECORDE ' + n, next: (z, n) => 'PRÓXIMA: ' + z + ' COM ' + n,
       newBest: 'NOVO RECORDE!', lost: 'PERDIDO NO ESPAÇO', again: 'JOGAR DE NOVO', challenge: 'DESAFIAR',
-      dare: (n) => 'UM AMIGO FEZ ' + n + '. SUPERE!', dareWon: (n) => 'VOCÊ PASSOU DE ' + n + '!', dareDone: 'DESAFIO VENCIDO', dareBack: 'DESAFIAR DE VOLTA', friendGift: 'PRESENTE DE UM AMIGO',
+      copied: 'LINK COPIADO: COLE PARA UM AMIGO', dare: (n) => 'UM AMIGO FEZ ' + n + '. SUPERE!', dareWon: (n) => 'VOCÊ PASSOU DE ' + n + '!', dareDone: 'DESAFIO VENCIDO', dareBack: 'DESAFIAR DE VOLTA', friendGift: 'PRESENTE DE UM AMIGO',
       bank: 'GUARDAR', bagHint: 'GUARDE SEUS PEIXES OU PERCA METADE', lostFish: (n) => 'VOCÊ PERDEU ' + n + (n > 1 ? ' PEIXES' : ' PEIXE'), adSave: (n) => 'ANÚNCIO: SEGUIR E SALVAR ' + n, bagSaved: 'SACOLA SALVA!',
       wake: 'TEM ALGO ATRÁS DE VOCÊ...', wakeSub: 'NÃO PARE DE PULAR!', eaten: 'NHAC!',
       event: 'FESTA DE FIM DE ANO ATÉ 6 DE JANEIRO (UTC)', gifts: (n) => 'PEGUE ' + n + ' PRESENTES', hops: (n) => 'POUSE EM ' + n + ' PLANETAS', newSuit: (s) => 'TRAJE NOVO: ' + s,
@@ -103,7 +103,7 @@
       adFish: (n) => 'ЗА РЕКЛАМУ: ' + ruFish(n), adBonus: (n) => 'ЗА РЕКЛАМУ: +' + ruFish(n), adGo: 'РЕКЛАМА: ПРОДОЛЖИТЬ',
       play: 'ИГРАТЬ', suits: 'КОСТЮМЫ', on: 'ВЫБРАН', wear: 'НАДЕТЬ', best: (n) => 'РЕКОРД ' + n, next: (z, n) => 'ДАЛЬШЕ: ' + z + ' — ' + n,
       newBest: 'НОВЫЙ РЕКОРД!', lost: 'ПОТЕРЯЛСЯ В КОСМОСЕ', again: 'ЕЩЁ РАЗ', challenge: 'ВЫЗОВ',
-      dare: (n) => 'ДРУГ НАБРАЛ ' + n + '. ПОБЕЙ!', dareWon: (n) => 'СЧЁТ ' + n + ' ПОБИТ!', dareDone: 'ВЫЗОВ ВЫПОЛНЕН', dareBack: 'ВЫЗОВ В ОТВЕТ', friendGift: 'ПОДАРОК ОТ ДРУГА',
+      copied: 'ССЫЛКА СКОПИРОВАНА: ОТПРАВЬ ДРУГУ', dare: (n) => 'ДРУГ НАБРАЛ ' + n + '. ПОБЕЙ!', dareWon: (n) => 'СЧЁТ ' + n + ' ПОБИТ!', dareDone: 'ВЫЗОВ ВЫПОЛНЕН', dareBack: 'ВЫЗОВ В ОТВЕТ', friendGift: 'ПОДАРОК ОТ ДРУГА',
       bank: 'СПРЯТАТЬ', bagHint: 'СПРЯЧЬ РЫБОК, ИЛИ ПОТЕРЯЕШЬ ПОЛОВИНУ', lostFish: (n) => 'МИНУС ' + ruFish(n), adSave: (n) => 'РЕКЛАМА: ДАЛЬШЕ И СПАСТИ ' + n, bagSaved: 'УЛОВ СПАСЁН',
       wake: 'ЗА ТОБОЙ КТО-ТО КРАДЁТСЯ...', wakeSub: 'НЕ СТОЙ НА МЕСТЕ!', eaten: 'ХРУМ!',
       event: 'ЗИМНИЙ ПРАЗДНИК ПО 6 ЯНВАРЯ (UTC)', gifts: (n) => 'ПОЙМАЙ ' + ru(n, 'ПОДАРОК', 'ПОДАРКА', 'ПОДАРКОВ'), hops: (n) => 'СЯДЬ НА ' + ru(n, 'ПЛАНЕТУ', 'ПЛАНЕТЫ', 'ПЛАНЕТ'), newSuit: (s) => 'НОВЫЙ КОСТЮМ: ' + s,
@@ -120,7 +120,7 @@
       adFish: (n) => 'VOIR UNE PUB : ' + n + ' POISSONS', adBonus: (n) => 'VOIR UNE PUB : +' + n + ' POISSONS', adGo: 'VOIR UNE PUB : CONTINUER',
       play: 'JOUER', suits: 'TENUES', on: 'PORTÉE', wear: 'METTRE', best: (n) => 'RECORD ' + n, next: (z, n) => 'ENSUITE : ' + z + ' À ' + n,
       newBest: 'NOUVEAU RECORD !', lost: 'PERDU DANS L’ESPACE', again: 'REJOUER', challenge: 'DÉFIER',
-      dare: (n) => 'UN AMI A FAIT ' + n + '. FAIS MIEUX !', dareWon: (n) => 'TU AS BATTU ' + n + ' !', dareDone: 'DÉFI RELEVÉ !', dareBack: 'DÉFIER EN RETOUR', friendGift: 'CADEAU D’UN AMI',
+      copied: 'LIEN COPIÉ : COLLE-LE À UN AMI', dare: (n) => 'UN AMI A FAIT ' + n + '. FAIS MIEUX !', dareWon: (n) => 'TU AS BATTU ' + n + ' !', dareDone: 'DÉFI RELEVÉ !', dareBack: 'DÉFIER EN RETOUR', friendGift: 'CADEAU D’UN AMI',
       bank: 'À L’ABRI', bagHint: 'METS TES POISSONS À L’ABRI OU PERDS LA MOITIÉ', lostFish: (n) => 'TU AS PERDU ' + n + (n > 1 ? ' POISSONS' : ' POISSON'), adSave: (n) => 'PUB : CONTINUER, EN SAUVER ' + n, bagSaved: 'SAC SAUVÉ !',
       wake: 'QUELQUE CHOSE TE SUIT...', wakeSub: 'NE T’ARRÊTE PAS !', eaten: 'CROC !',
       event: 'FÊTE D’HIVER JUSQU’AU 6 JANVIER (UTC)', gifts: (n) => 'ATTRAPE ' + n + ' CADEAUX', hops: (n) => 'ATTERRIS SUR ' + n + ' PLANÈTES', newSuit: (s) => 'NOUVELLE TENUE : ' + s,
@@ -137,7 +137,7 @@
       adFish: (n) => 'TONTON IKLAN: ' + n + ' IKAN', adBonus: (n) => 'TONTON IKLAN: +' + n + ' IKAN', adGo: 'TONTON IKLAN: LANJUT',
       play: 'MAIN', suits: 'KOSTUM', on: 'DIPAKAI', wear: 'PAKAI', best: (n) => 'REKOR ' + n, next: (z, n) => 'BERIKUTNYA: ' + z + ' DI ' + n,
       newBest: 'REKOR BARU!', lost: 'HILANG DI ANGKASA', again: 'MAIN LAGI', challenge: 'TANTANG',
-      dare: (n) => 'TEMANMU DAPAT ' + n + '. KALAHKAN!', dareWon: (n) => 'SKOR ' + n + ' TERLEWATI!', dareDone: 'TANTANGAN MENANG', dareBack: 'TANTANG BALIK', friendGift: 'HADIAH DARI TEMAN',
+      copied: 'LINK DISALIN: TEMPEL KE TEMAN', dare: (n) => 'TEMANMU DAPAT ' + n + '. KALAHKAN!', dareWon: (n) => 'SKOR ' + n + ' TERLEWATI!', dareDone: 'TANTANGAN MENANG', dareBack: 'TANTANG BALIK', friendGift: 'HADIAH DARI TEMAN',
       bank: 'SIMPAN', bagHint: 'SIMPAN IKANMU ATAU HILANG SEPARUH', lostFish: (n) => 'KAMU KEHILANGAN ' + n + ' IKAN', adSave: (n) => 'IKLAN: LANJUT, SELAMATKAN ' + n, bagSaved: 'TAS SELAMAT',
       wake: 'ADA YANG MENGIKUTIMU...', wakeSub: 'TERUS LOMPAT!', eaten: 'HAP!',
       event: 'PESTA MUSIM DINGIN SAMPAI 6 JANUARI (UTC)', gifts: (n) => 'TANGKAP ' + n + ' KADO', hops: (n) => 'MENDARAT DI ' + n + ' PLANET', newSuit: (s) => 'KOSTUM BARU: ' + s,
@@ -238,9 +238,12 @@
   const SEND_PAY = 10, WELCOME_PAY = 15;
   function sendPays() { return utcDay() > (save.sentDay || 0); }
   function sendDare(n) {
-    Platform.share(T.share(n), n);
+    Promise.resolve(Platform.share(T.share(n), n)).then((ok) => { if (ok !== false) paySend(); });   // hosts that cannot tell count as sent
+  }
+  function paySend() {
     if (sendPays()) { save.sentDay = utcDay(); save.fish += SEND_PAY; toasts.push({ a: T.challenge, b: SEND_PAY, t: 0 }); play('buy'); persist(); }
   }
+  Platform.onCopied = () => toasts.push({ a: T.copied, b: 0, t: 0 });
   function welcome() {
     if (!dare || save.invited || save.runs) return;
     save.invited = true; save.fish += WELCOME_PAY; toasts.push({ a: T.friendGift, b: WELCOME_PAY, t: -0.6 }); persist();
@@ -945,7 +948,7 @@
     if (busy || state === 'loading' || hostPaused) return;
     const x = px / scale, y = py / scale;
     if (hit(ui.mute, x, y)) { save.muted = !save.muted; persist(); syncAudio(); return; }
-    if (state === 'play') { if (player.attached && hit(ui.bank, x, y)) bank(); else jump(); return; }
+    if (state === 'play') { if (player.attached && hit(ui.bank, x, y)) bank(); else if (save.tut || !player.attached || aimed(0.75)) jump(); else play('tap', 0.7); return; }   // first jumps ever: a badly timed tap does not throw the cat away
     if (state === 'looks') {
       if (hit(ui.close, x, y)) { play('tap'); state = looksFrom; return; }
       const c = (ui.cards || []).find((k) => hit(k, x, y)); if (!c) return;
@@ -999,7 +1002,7 @@
       dare: () => ({ dare, dareWon, dareRun, pays: darePays() }), land: (n) => { score = n; player.from = current; land(planets[planets.indexOf(current) + 1]); },
       bank, near: (n) => { near = n; }, treat: (gift) => { treats.push({ x: player.x, y: player.y, t: 0, taken: false, gift }); }, addBag: (n) => { bag += n; }, festive,
       tap: () => onTap(-1000, -1000), at: (r) => onTap((r.x + r.w / 2) * scale, (r.y + r.h / 2) * scale), step: (dt) => update(dt), draw, aimed,
-      set: (o) => Object.assign(save, o), mission, takeGift, today, retry, score: (n) => { score = n; made = Math.max(made, n); }, show: (s) => { state = s; }, cont: continueRun };
+      set: (o) => Object.assign(save, o), mission, takeGift, today, retry, start: startRun, score: (n) => { score = n; made = Math.max(made, n); }, show: (s) => { state = s; }, cont: continueRun };
   }
 
   // Capture mode (dev only): an auto-player records frames and the list of sounds for the promo videos.
@@ -1043,6 +1046,7 @@
       resize(); reset(); state = giftDue() ? 'gift' : 'menu'; last = performance.now();
       update(0); draw(); Platform.progress(100);
       // Ready now, not in requestAnimationFrame: a host that hides the game until it is ready would wait forever.
+      const cover = document.getElementById('load'); if (cover) cover.remove();
       Platform.loadingStop();
       requestAnimationFrame(frame);
     });

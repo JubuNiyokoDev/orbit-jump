@@ -36,10 +36,11 @@
     save(data) { try { localStorage.setItem('oj_save', JSON.stringify(data)); } catch (e) {} },
   // [/not-playgama]
     haptic(kind) {},
-    shareAvailable: !!navigator.share,
+    shareAvailable: false,
+    onCopied: null, // set by the game: the challenge was copied, not shared
   // [not-playgama]
     share(text, score) {
-      if (navigator.share) navigator.share({ title: 'Orbit Jump', text, url: 'https://jubuniyokodev.github.io/orbit-jump/?c=' + score }).catch(() => {});
+      return sendLink('Orbit Jump', text, 'https://jubuniyokodev.github.io/orbit-jump/?c=' + score);
     },
     // Score to beat from the link that opened the game, 0 if none. Hosts without this have no challenges.
     challenge() { return scoreIn(/^(\d{1,6})$/, QS.get('c')); },
@@ -50,6 +51,22 @@
   };
 
   // [not-playgama]
+  // No share sheet (most computers) or a frame that forbids it (itch.io): the message is copied instead.
+  function copyText(t) {
+    const old = () => {
+      const e = document.createElement('textarea'); e.value = t; e.style.cssText = 'position:fixed;left:-999px'; document.body.appendChild(e); e.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch (_) {} e.remove(); return ok;
+    };
+    return navigator.clipboard ? navigator.clipboard.writeText(t).then(() => true).catch(old) : Promise.resolve(old());
+  }
+  // Resolves to true when the message left (or was copied), false when the player cancelled or nothing worked.
+  function sendLink(title, text, url) {
+    const copy = () => copyText(text + ' ' + url).then((ok) => { if (ok && P.onCopied) P.onCopied(); return !!ok; });
+    if (!navigator.share) return copy();
+    try { return navigator.share({ title, text, url }).then(() => true, (e) => (e && e.name === 'AbortError' ? false : copy())); } catch (e) { return copy(); }
+  }
+  P.shareAvailable = true;
+
   // Telegram Mini App: Telegram passes its launch data in the URL hash.
   const inTelegram = /tgWebAppData|tgWebAppPlatform/.test(location.hash + location.search);
   if (inTelegram) {
